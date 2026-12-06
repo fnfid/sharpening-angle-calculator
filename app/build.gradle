@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'de.schleifwinkel'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'de.schleifwinkel.rechner'
+        minSdk 26
+        targetSdk 34
+        // Jede neue Version bekommt automatisch eine höhere Nummer (Laufnummer auf GitHub)
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer)
+        versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // Fester Schlüssel im Projekt: jede neue Version kann über die alte installiert werden,
+    // ohne dass gespeicherte Steine, Halter und Winkel verloren gehen.
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
