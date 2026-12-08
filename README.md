@@ -55,13 +55,13 @@ Aus diesen Werten berechnet die App, in welchem Abstand die Bar stehen muss, dam
 | In der Zeichnung | Bedeutung |
 | --- | --- |
 | Graue Scheibe, „Ø 200 mm“ | Schleifscheibe mit ihrem aktuellen Durchmesser |
-| Kleiner Kreis rechts oben | die Bar |
+| Kleiner Kreis oben | die Bar, hier bei Topbar senkrecht über dem Messpunkt |
 | Dunkles Teil mit Haken | der Halter. Er liegt auf der Bar und hakt dahinter. |
 | Blaues Teil mit Spitze | das Schleifstück. Seine Spitze hat genau den Winkel α. |
 | Oranger Punkt an der Scheibe | die Schneide, also der Berührpunkt |
 | α | Schleifwinkel zwischen Schleifstück und Scheibentangente |
 | L | Länge von der Innenkante des Hakens bis zur Schneide |
-| A, T oder F (orange) | der Abstand, den du an der Maschine einstellst, je nach Messart |
+| T, A oder F (orange) | der Abstand, den du an der Maschine einstellst: T bei Topbar, A bei Radial, F bei Frontbar |
 | **Detail Haken** (Kreis) | Vergrößerung von Bar und Haken: Die beiden orangen Punkte sind die Berührpunkte, der orange Ring ist die Stelle, bis zu der gemessen wird, und das dünne Maß Δq ist der Versatz quer zur Kontrolle. |
 
 ## Die drei Messarten
@@ -72,11 +72,11 @@ Oben links in der Zeichnung schaltest du um zwischen **Topbar**, **Radial** und 
 
 | Messart | Wo die Bar steht | Was gemessen wird | Beispiel* |
 | --- | --- | --- | --- |
-| **Topbar** | senkrecht über dem Messpunkt P (50 mm rechts, 20 mm über der Scheibenmitte) | senkrecht von P bis zur **Oberkante** der Bar | 161,1 mm |
-| **Radial** | beliebig um die Scheibe | von der Scheibenoberfläche bis zur **Oberseite** der Bar, auf der Linie zur Scheibenmitte | 87,9 mm |
-| **Frontbar** | waagerecht rechts vom Messpunkt P (65 mm rechts, 30 mm über der Scheibenmitte) | waagerecht von P bis zur **rechten Außenkante** der Bar | 120,5 mm |
+| **Topbar** | senkrecht über dem Messpunkt P (50 mm rechts, 20 mm über der Scheibenmitte) | senkrecht von P bis zur **Oberkante** der Bar | **159,8 mm** |
+| **Radial** | beliebig um die Scheibe | von der Scheibenoberfläche bis zur **Oberseite** der Bar, auf der Linie zur Scheibenmitte | 86,9 mm |
+| **Frontbar** | waagerecht rechts vom Messpunkt P (65 mm rechts, 30 mm über der Scheibenmitte) | waagerecht von P bis zur **rechten Außenkante** der Bar | 119,4 mm |
 
-\* Scheibe Ø 200 mm, L = 140 mm, α = 15°, Messerhalter Δq = 6 mm, Bar Ø 6 mm.
+\* Scheibe Ø 200 mm, L = 140 mm, α = 15°, Messerhalter Δq = 6 mm, Bar Ø 12 mm.
 
 Unter dem großen Ergebnis stehen klein die Werte der beiden anderen Messarten. Die Lage der Messpunkte kannst du unter **Einstellungen** ändern.
 
@@ -103,7 +103,7 @@ Unter dem großen Ergebnis stehen klein die Werte der beiden anderen Messarten. 
 Hier stellst du alles ein, was du selten brauchst:
 
 - Steine anlegen (**+ Neu**), umbenennen, löschen und den **Scheiben-Ø D** eintragen. Den Durchmesser nach jedem Abrichten neu messen.
-- **Bar-Ø** (Vorgabe 6 mm).
+- **Bar-Ø** (Vorgabe 12 mm).
 - **Lieblingswinkel**: die drei Schnellknöpfe.
 - **Extra-Versatz längs**: nur nötig, wenn du L nicht ab der Innenkante des Hakens misst.
 - **Topbar / Frontbar: Punkt seitlich und Höhe**: Lage der Messpunkte relativ zur Scheibenmitte.
@@ -132,7 +132,7 @@ Ganz unten in der App wählst du die Sprache: Deutsch, English, Français, Espa�
 | Δq | Versatz quer | Höhe der Schneide über der Fläche, mit der der Halter auf der Bar liegt. Messen: Halter mit Stück so an eine Tischkante legen, wie er auf der Bar liegt, und die Höhe der Schneide über dem Tisch messen. |
 | r | Bar-Radius | halber Bar-Durchmesser |
 | Δl | Extra-Versatz längs | Korrektur, falls L nicht ab Hakeninnenkante gemessen wird, normalerweise 0 |
-| A / T / F | Einstellmaß | Ergebnis für Radial, Topbar oder Frontbar |
+| T / A / F | Einstellmaß | Ergebnis für Topbar, Radial oder Frontbar |
 
 ## So wird gerechnet
 
@@ -153,10 +153,10 @@ d = \sqrt{\left(L'\cos\alpha + h\sin\alpha\right)^2 + \left(R + L'\sin\alpha - h
 Daraus ergeben sich die drei Einstellmaße. P ist der jeweilige Messpunkt relativ zur Scheibenmitte, x nach rechts und y nach oben:
 
 ```math
-A = d - R + r \quad\text{(Radial)}
+T = \sqrt{d^2 - x_P^2} + r - y_P \quad\text{(Topbar)}
 ```
 ```math
-T = \sqrt{d^2 - x_P^2} + r - y_P \quad\text{(Topbar)}
+A = d - R + r \quad\text{(Radial)}
 ```
 ```math
 F = \sqrt{d^2 - y_F^2} + r - x_F \quad\text{(Frontbar)}
@@ -164,7 +164,7 @@ F = \sqrt{d^2 - y_F^2} + r - x_F \quad\text{(Frontbar)}
 
 Der Winkel hängt nur von d ab. Wo die Bar um die Scheibe herum steht, spielt keine Rolle. Deshalb führen alle drei Messarten zum gleichen Schliff.
 
-**Faustregeln** (Ø 200, L 140, 15°): 1° mehr Winkel macht etwa 1,3 mm mehr Abstand. 0,5 mm Messfehler entsprechen etwa 0,4°. 1 mm Fehler beim Versatz quer macht etwa 0,4° aus.
+**Faustregeln** (Topbar, Ø 200, L 140, 15°): 1° mehr Winkel macht etwa 1,3 mm mehr Abstand. 0,5 mm Messfehler entsprechen etwa 0,4°. 1 mm Fehler beim Versatz quer macht etwa 0,4° aus.
 
 ## Speichern
 

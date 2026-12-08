@@ -13,7 +13,7 @@ Diese Seite erklärt, wie SharpAngle aus deinen Eingaben den Abstand für die Ba
 5. [Die Bar-Mitte im Koordinatensystem](#5-die-bar-mitte-im-koordinatensystem)
 6. [Der Abstand d mit Pythagoras](#6-der-abstand-d-mit-pythagoras)
 7. [Warum nur d zählt](#7-warum-nur-d-zählt)
-8. [Von d zum Messwert: Radial, Topbar, Frontbar](#8-von-d-zum-messwert-radial-topbar-frontbar)
+8. [Von d zum Messwert: Topbar, Radial, Frontbar](#8-von-d-zum-messwert-topbar-radial-frontbar)
 9. [Ein Beispiel komplett durchgerechnet](#9-ein-beispiel-komplett-durchgerechnet)
 10. [Die Gegenprobe: vom Abstand zum Winkel](#10-die-gegenprobe-vom-abstand-zum-winkel)
 11. [Wie empfindlich ist das Ergebnis?](#11-wie-empfindlich-ist-das-ergebnis)
@@ -83,7 +83,7 @@ Von E kommst du in zwei Schritten zur Bar-Mitte B:
 Wie weit ein schräger Pfeil nach rechts und nach oben führt, sagen **Kosinus** und **Sinus**:
 
 - Ein Pfeil der Länge L′ im Winkel α geht **L′ · cos α nach rechts** und **L′ · sin α nach oben**.
-- Bei 15° ist cos α ≈ 0,966 und sin α ≈ 0,259. Ein 137 mm langer Pfeil geht also gut 132 mm nach rechts und knapp 35 mm nach oben.
+- Bei 15° ist cos α ≈ 0,966 und sin α ≈ 0,259. Ein 134 mm langer Pfeil geht also knapp 130 mm nach rechts und knapp 35 mm nach oben.
 
 Der zweite Pfeil (Länge h) steht senkrecht zum ersten und zeigt nach rechts unten. Er geht **h · sin α nach rechts** und **h · cos α nach unten**.
 
@@ -124,22 +124,22 @@ Dreht man das ganze Bild um die Scheibenmitte O, ändert sich an Winkeln und Lä
 
 Deshalb können die drei Messarten Topbar, Radial und Frontbar alle denselben Schliff liefern. Sie unterscheiden sich nur darin, wo die Bar steht und wie man nachmisst.
 
-## 8. Von d zum Messwert: Radial, Topbar, Frontbar
+## 8. Von d zum Messwert: Topbar, Radial, Frontbar
 
 Den Abstand d von Mitte zu Mitte kann man an der Maschine schlecht direkt messen. Die App rechnet ihn deshalb in ein Maß um, das man mit Messschieber oder Lineal greifen kann:
 
 ![Die drei Messarten](calc/fig6-measuring.png)
 
+**Topbar:** Die Bar steht senkrecht über einem festen Messpunkt P, der x<sub>P</sub> = 50 mm rechts und y<sub>P</sub> = 20 mm über der Scheibenmitte liegt. Die Bar-Mitte liegt also bei x = x<sub>P</sub>. Wie hoch sie liegt, sagt Pythagoras, denn d ist die schräge Seite des Dreiecks aus x<sub>P</sub> und der gesuchten Höhe: Höhe = √(d² − x<sub>P</sub>²). Gemessen wird senkrecht von P bis zur Oberkante der Bar. Deshalb kommt der Bar-Radius r dazu, und die Höhe des Messpunkts y<sub>P</sub> wird abgezogen:
+
+```math
+T = \sqrt{d^2 - x_P^2} + r - y_P
+```
+
 **Radial:** Gemessen wird auf der Linie von der Scheibenmitte zur Bar, von der Scheibenoberfläche bis zur Oberseite der Bar. Von O bis zur Oberfläche sind es R, bis zur Bar-Oberseite d + r. Also:
 
 ```math
 A = d + r - R
-```
-
-**Topbar:** Die Bar steht senkrecht über einem festen Messpunkt P, der x<sub>P</sub> = 50 mm rechts und y<sub>P</sub> = 20 mm über der Scheibenmitte liegt. Die Bar-Mitte liegt also bei x = x<sub>P</sub>. Wie hoch sie liegt, sagt wieder Pythagoras, denn d ist die schräge Seite des Dreiecks: Höhe = √(d² − x<sub>P</sub>²). Gemessen wird senkrecht von P bis zur Oberkante der Bar:
-
-```math
-T = \sqrt{d^2 - x_P^2} + r - y_P
 ```
 
 **Frontbar:** Die Bar liegt waagerecht rechts von einem Messpunkt, der x<sub>F</sub> = 65 mm rechts und y<sub>F</sub> = 30 mm über der Scheibenmitte liegt. Diesmal ist die Höhe bekannt (y<sub>F</sub>) und die Entfernung nach rechts gesucht: √(d² − y<sub>F</sub>²). Gemessen wird waagerecht bis zur rechten Außenkante der Bar:
@@ -152,21 +152,22 @@ Die Lage der Messpunkte kannst du in der App unter **Einstellungen** an deine Ma
 
 ## 9. Ein Beispiel komplett durchgerechnet
 
-**Eingaben:** Scheibe Ø 200 mm, L = 140 mm, α = 15°, Bar Ø 6 mm, Messerhalter mit Δq = 6 mm.
+**Eingaben:** Scheibe Ø 200 mm, L = 140 mm, α = 15°, Bar Ø 12 mm, Messerhalter mit Δq = 6 mm, Messart Topbar.
 
 | Schritt | Rechnung | Ergebnis |
 | --- | --- | --- |
 | Radius Scheibe | R = 200 / 2 | 100 mm |
-| Radius Bar | r = 6 / 2 | 3 mm |
-| Länge bis Bar-Mitte | L′ = 140 − 3 | 137 mm |
-| Abstand quer | h = 3 + 6 | 9 mm |
+| Radius Bar | r = 12 / 2 | 6 mm |
+| Länge bis Bar-Mitte | L′ = 140 − 6 | 134 mm |
+| Abstand quer | h = 6 + 6 | 12 mm |
 | Sinus, Kosinus | sin 15° · cos 15° | 0,2588 · 0,9659 |
-| x | 137 · 0,9659 + 9 · 0,2588 = 132,33 + 2,33 | 134,66 mm |
-| y | 100 + 137 · 0,2588 − 9 · 0,9659 = 100 + 35,46 − 8,69 | 126,76 mm |
-| d | √(134,66² + 126,76²) = √(18 134 + 16 069) = √34 203 | 184,94 mm |
-| **Radial** | A = 184,94 + 3 − 100 | **87,9 mm** |
-| **Topbar** | T = √(184,94² − 50²) + 3 − 20 = 178,05 − 17 | **161,1 mm** |
-| **Frontbar** | F = √(184,94² − 30²) + 3 − 65 = 182,49 − 62 | **120,5 mm** |
+| x | 134 · 0,9659 + 12 · 0,2588 = 129,43 + 3,11 | 132,54 mm |
+| y | 100 + 134 · 0,2588 − 12 · 0,9659 = 100 + 34,68 − 11,59 | 123,09 mm |
+| d | √(132,54² + 123,09²) = √(17 567 + 15 151) = √32 718 | 180,88 mm |
+| Höhe der Bar-Mitte über O | √(180,88² − 50²) = √(32 718 − 2 500) | 173,83 mm |
+| **Topbar** | T = 173,83 + 6 − 20 | **159,8 mm** |
+
+Zum Vergleich mit denselben Eingaben: **Radial** A = 180,88 + 6 − 100 = 86,9 mm, **Frontbar** F = √(180,88² − 30²) + 6 − 65 = 178,38 − 59 = 119,4 mm.
 
 Genau diese Werte zeigt die App bei diesen Eingaben an.
 
@@ -182,13 +183,15 @@ Das geht, weil der Abstand mit steigendem Winkel immer größer wird. Zu jedem A
 
 ## 11. Wie empfindlich ist das Ergebnis?
 
-Für das Beispiel oben (Ø 200, L 140, 15°, Δq 6 mm):
+Für das Beispiel oben (Topbar, Ø 200, L 140, 15°, Bar Ø 12, Δq 6 mm):
 
-| Wenn sich das ändert … | … ändert sich der Abstand A um etwa |
+| Wenn sich das ändert … | … ändert sich der Topbar-Wert T um etwa |
 | --- | --- |
 | Winkel + 1° | + 1,3 mm |
-| Scheiben-Ø − 1 mm (Abnutzung) | + 0,16 mm |
 | Länge L + 1 mm | + 0,9 mm |
+| Scheiben-Ø − 1 mm (Abnutzung) | − 0,35 mm |
+
+Bei Topbar wird T kleiner, wenn die Scheibe kleiner wird. Der Messpunkt P sitzt fest zur Scheibenmitte, die kleinere Scheibe braucht aber eine Bar, die näher an der Mitte steht. Deshalb nach dem Abrichten den neuen Durchmesser eintragen.
 
 Und umgekehrt:
 

@@ -6,12 +6,12 @@
 
 A calculator for grinding machines that use a bar as tool rest. You enter how long your workpiece is and which angle you want. The app tells you where to set the bar and shows everything in a drawing to scale.
 
-The app runs on Android without internet and stores your wheels, holders and angles on the phone. The app can be switched to English and eight other languages at the very bottom. The screenshots show the German interface; this guide gives each German label with its English meaning.
+The app runs on Android without internet and stores your wheels, holders and angles on the phone. The app can be switched to English and eight other languages at the very bottom. The screenshots show the English interface.
 
 <p>
-  <img src="docs/screen-main.png" width="280" alt="Main screen of the app">
+  <img src="docs/en/screen-main.png" width="280" alt="Main screen of the app">
   &nbsp;
-  <img src="docs/drawing.png" width="360" alt="Dimensioned drawing with hook detail">
+  <img src="docs/en/drawing.png" width="360" alt="Dimensioned drawing with hook detail">
 </p>
 
 ## Contents
@@ -42,81 +42,81 @@ From these values the app calculates the bar setting that gives the angle you wa
 
 ## Quick start
 
-1. Tap the **Stein** (wheel) you are grinding on, e.g. Normal, Japan or Abziehleder (leather strop).
-2. Tap the **Halter** (holder), e.g. Messerhalter (knife holder) 6 mm.
-3. Enter the **Länge L** (length): from the inside edge of the hook to the cutting edge.
-4. Tap a **Schleifwinkel** (grinding angle): 15°, 20°, 25°, or type your own.
+1. Tap the **Wheel** you are grinding on, e.g. Normal, Japan or Leather strop.
+2. Tap the **Holder**, e.g. Knife holder 6 mm.
+3. Enter the **Workpiece length L**: from the inside edge of the hook to the cutting edge.
+4. Tap a **Grinding angle**: 15°, 20°, 25°, or type your own.
 5. Read the large orange value and set the bar to that distance.
 
 ## Reading the drawing
 
-<img src="docs/drawing.png" width="420" alt="Drawing">
+<img src="docs/en/drawing.png" width="420" alt="Drawing">
 
 | In the drawing | Meaning |
 | --- | --- |
 | Grey wheel, "Ø 200 mm" | grinding wheel with its current diameter |
-| Small circle at the top right | the bar |
+| Small circle at the top | the bar, here with Topbar vertically above the reference point |
 | Dark part with hook | the holder. It rests on the bar and hooks behind it. |
 | Blue pointed part | the workpiece. Its tip has exactly the angle α. |
 | Orange dot on the wheel | the cutting edge, i.e. the contact point |
 | α | grinding angle between workpiece and wheel tangent |
 | L | length from the inside edge of the hook to the cutting edge |
-| A, T or F (orange) | the distance you set on the machine, depending on the measuring method |
-| **Detail Haken** (hook detail, circle) | close-up of bar and hook: the two orange dots are the contact points, the orange ring is the point you measure to, and the thin dimension Δq shows the transverse offset as a check. |
+| T, A or F (orange) | the distance you set on the machine: T for Topbar, A for Radial, F for Frontbar |
+| **Hook detail** (circle) | close-up of bar and hook: the two orange dots are the contact points, the orange ring is the point you measure to, and the thin dimension Δq shows the transverse offset as a check. |
 
 ## The three measuring methods
 
 In the top left corner of the drawing you switch between **Topbar**, **Radial** and **Frontbar**. All three give the same grind. They only differ in where you measure on the machine.
 
-![The three measuring methods](docs/modes.png)
+![The three measuring methods](docs/en/modes.png)
 
 | Method | Where the bar is | What you measure | Example* |
 | --- | --- | --- | --- |
-| **Topbar** | vertically above reference point P (50 mm right of and 20 mm above the wheel centre) | vertically from P to the **top edge** of the bar | 161.1 mm |
-| **Radial** | anywhere around the wheel | from the wheel surface to the **top side** of the bar, along the line to the wheel centre | 87.9 mm |
-| **Frontbar** | horizontally to the right of reference point P (65 mm right of and 30 mm above the wheel centre) | horizontally from P to the **right outer edge** of the bar | 120.5 mm |
+| **Topbar** | vertically above reference point P (50 mm right of and 20 mm above the wheel centre) | vertically from P to the **top edge** of the bar | **159.8 mm** |
+| **Radial** | anywhere around the wheel | from the wheel surface to the **top side** of the bar, along the line to the wheel centre | 86.9 mm |
+| **Frontbar** | horizontally to the right of reference point P (65 mm right of and 30 mm above the wheel centre) | horizontally from P to the **right outer edge** of the bar | 119.4 mm |
 
-\* Wheel Ø 200 mm, L = 140 mm, α = 15°, knife holder Δq = 6 mm, bar Ø 6 mm.
+\* Wheel Ø 200 mm, L = 140 mm, α = 15°, knife holder Δq = 6 mm, bar Ø 12 mm.
 
-Below the large result, the values for the other two methods are shown in small print. You can change the position of the reference points under **Einstellungen** (settings).
+Below the large result, the values for the other two methods are shown in small print. You can change the position of the reference points under **Settings**.
 
 ## Using the app in detail
 
-<img src="docs/controls.png" width="320" alt="Controls">
+<img src="docs/en/controls.png" width="320" alt="Controls">
 
 **Result.** The large orange value is the distance for the selected method, with one decimal place. More precision makes no sense: 0.1 mm is about 0.08°.
 
-**Länge Schleifstück L** (workpiece length). Tap the field and type. The old value is already selected. − and + change L by 1 mm. Decimals such as 137,5 are allowed (the app uses a decimal comma).
+**Workpiece length L.** Tap the field and type. The old value is already selected. − and + change L by 1 mm. Decimals such as 137.5 are allowed.
 
-**Schleifwinkel** (grinding angle). The three buttons are your favourite angles. The field on the right takes any other angle.
+**Grinding angle.** The three buttons are your favourite angles. The field on the right takes any other angle.
 
-**Halter · Versatz quer** (holder · transverse offset). Each button is a holder with its offset Δq. The field on the right takes a one-off value without creating a holder. **Bearbeiten** (edit) lets you add, rename, change or delete (×) holders.
+**Holder · transverse offset.** Each button is a holder with its offset Δq. The field on the right takes a one-off value without creating a holder. **Edit** lets you add, rename, change or delete (×) holders.
 
-<img src="docs/holders-edit.png" width="320" alt="Editing holders">
+<img src="docs/en/holders-edit.png" width="320" alt="Editing holders">
 
-**Stein** (wheel). One tap switches the wheel. Only the diameter changes, while length, angle and holder stay as they are. So you can work the same piece on Normal, Japan and leather one after the other.
+**Wheel.** One tap switches the wheel. Only the diameter changes, while length, angle and holder stay as they are. So you can work the same piece on Normal, Japan and leather one after the other.
 
-### Einstellungen (settings)
+### Settings
 
-<img src="docs/settings.png" width="320" alt="Settings">
+<img src="docs/en/settings.png" width="320" alt="Settings">
 
 Everything you rarely need is here:
 
-- Add wheels (**+ Neu**), rename, delete (**Löschen**) and enter the **Scheiben-Ø D** (wheel diameter). Measure the diameter again after every dressing.
-- **Bar-Ø** (bar diameter, default 6 mm).
-- **Lieblingswinkel** (favourite angles): the three quick buttons.
-- **Extra-Versatz längs** (extra longitudinal offset): only needed if you do not measure L from the inside edge of the hook.
-- **Topbar / Frontbar: Punkt seitlich / Höhe** (reference point sideways / height): position of the reference points relative to the wheel centre.
+- Add wheels (**+ New**), rename, delete and enter the **Wheel Ø D**. Measure the diameter again after every dressing.
+- **Bar Ø** (default 12 mm).
+- **Favourite angles**: the three quick buttons.
+- **Extra longitudinal offset**: only needed if you do not measure L from the inside edge of the hook.
+- **Topbar / Frontbar: point sideways / point height**: position of the reference points relative to the wheel centre.
 
-### Mehr (more)
+### More
 
-<img src="docs/more.png" width="320" alt="More: reverse check and setup guide">
+<img src="docs/en/more.png" width="320" alt="More: reverse check and setup guide">
 
-- **Gegenprobe** (reverse check): enter a measured distance and the app shows the angle it gives, e.g. to find the angle of an existing bevel.
-- **So stellst du richtig ein** (how to set up): six steps, with a marker-pen test as a check.
-- **Richtwerte nach Werkzeug** (typical angles by tool): knives, Japanese knives, chisels, plane irons, turning gouges, axes, scissors, leather strop.
-- **Gut zu wissen beim Schleifen** (good to know): burr, order of wheels, heat, direction of rotation, micro-bevel, sharpness test.
-- **So wird gerechnet** (how it is calculated): the formulas.
+- **Reverse check**: enter a measured distance and the app shows the angle it gives, e.g. to find the angle of an existing bevel.
+- **How to set up**: six steps, with a marker-pen test as a check.
+- **Typical angles by tool**: knives, Japanese knives, chisels, plane irons, turning gouges, axes, scissors, leather strop.
+- **Good to know when grinding**: burr, order of wheels, heat, direction of rotation, micro-bevel, sharpness test.
+- **How it is calculated**: the formulas.
 
 ### Language
 
@@ -132,7 +132,7 @@ At the very bottom of the app you choose the language: Deutsch, English, França
 | Δq | transverse offset | height of the cutting edge above the face the holder rests on the bar with. To measure it, lay the holder with the workpiece on a table edge the way it sits on the bar, and measure the height of the edge above the table. |
 | r | bar radius | half the bar diameter |
 | Δl | extra longitudinal offset | correction if L is not measured from the inside of the hook, normally 0 |
-| A / T / F | setting | result for Radial, Topbar or Frontbar |
+| T / A / F | setting | result for Topbar, Radial or Frontbar |
 
 ## How it is calculated
 
@@ -153,10 +153,10 @@ d = \sqrt{\left(L'\cos\alpha + h\sin\alpha\right)^2 + \left(R + L'\sin\alpha - h
 This gives the three settings. P is the reference point relative to the wheel centre, x to the right and y upwards:
 
 ```math
-A = d - R + r \quad\text{(Radial)}
+T = \sqrt{d^2 - x_P^2} + r - y_P \quad\text{(Topbar)}
 ```
 ```math
-T = \sqrt{d^2 - x_P^2} + r - y_P \quad\text{(Topbar)}
+A = d - R + r \quad\text{(Radial)}
 ```
 ```math
 F = \sqrt{d^2 - y_F^2} + r - x_F \quad\text{(Frontbar)}
@@ -164,7 +164,7 @@ F = \sqrt{d^2 - y_F^2} + r - x_F \quad\text{(Frontbar)}
 
 The angle depends only on d. Where the bar sits around the wheel does not matter, so all three methods give the same grind.
 
-**Rules of thumb** (Ø 200, L 140, 15°): 1° more angle means about 1.3 mm more distance. A 0.5 mm measuring error is about 0.4°. A 1 mm error in the transverse offset is about 0.4°.
+**Rules of thumb** (Topbar, Ø 200, L 140, 15°): 1° more angle means about 1.3 mm more distance. A 0.5 mm measuring error is about 0.4°. A 1 mm error in the transverse offset is about 0.4°.
 
 ## Saving
 
@@ -191,7 +191,7 @@ docs/                          images for this description
 
 ## Notes
 
-- The angles under "Mehr" are common guide values. The tool maker's specification takes precedence.
+- The angles under "More" are common guide values. The tool maker's specification takes precedence.
 - Check new settings with the marker-pen test before removing a lot of material.
 - The calculation assumes that the cutting edge touches the wheel and that L, Δq and D are measured correctly.
 - Use at your own risk, no warranty.

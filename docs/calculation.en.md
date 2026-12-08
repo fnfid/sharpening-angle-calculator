@@ -13,7 +13,7 @@ This page explains how SharpAngle turns your inputs into the bar setting, and wh
 5. [The bar centre in a coordinate system](#5-the-bar-centre-in-a-coordinate-system)
 6. [The distance d by Pythagoras](#6-the-distance-d-by-pythagoras)
 7. [Why only d matters](#7-why-only-d-matters)
-8. [From d to the measurement: Radial, Topbar, Frontbar](#8-from-d-to-the-measurement-radial-topbar-frontbar)
+8. [From d to the measurement: Topbar, Radial, Frontbar](#8-from-d-to-the-measurement-topbar-radial-frontbar)
 9. [A complete worked example](#9-a-complete-worked-example)
 10. [The reverse check: from distance to angle](#10-the-reverse-check-from-distance-to-angle)
 11. [How sensitive is the result?](#11-how-sensitive-is-the-result)
@@ -83,7 +83,7 @@ From E you reach the bar centre B in two steps:
 How far a slanted arrow takes you to the right and upwards is what **cosine** and **sine** tell you:
 
 - An arrow of length L′ at angle α goes **L′ · cos α to the right** and **L′ · sin α up**.
-- At 15°, cos α ≈ 0.966 and sin α ≈ 0.259. So a 137 mm arrow goes a little over 132 mm right and almost 35 mm up.
+- At 15°, cos α ≈ 0.966 and sin α ≈ 0.259. So a 134 mm arrow goes almost 130 mm right and almost 35 mm up.
 
 The second arrow (length h) is at right angles to the first and points down to the right. It goes **h · sin α to the right** and **h · cos α down**.
 
@@ -124,22 +124,22 @@ If you rotate the whole picture around the wheel centre O, no angle and no lengt
 
 That is why the three measuring methods Topbar, Radial and Frontbar all give the same grind. They only differ in where the bar sits and how you measure it.
 
-## 8. From d to the measurement: Radial, Topbar, Frontbar
+## 8. From d to the measurement: Topbar, Radial, Frontbar
 
 The centre-to-centre distance d is hard to measure on the machine. So the app converts it into a distance you can take with a caliper or a ruler:
 
 ![The three measuring methods](calc/fig6-measuring.png)
 
+**Topbar:** the bar sits vertically above a fixed reference point P, which is x<sub>P</sub> = 50 mm right of and y<sub>P</sub> = 20 mm above the wheel centre. So the bar centre is at x = x<sub>P</sub>. How high it is follows from Pythagoras, because d is the slanted side of the triangle made of x<sub>P</sub> and the height we want: height = √(d² − x<sub>P</sub>²). You measure vertically from P to the top edge of the bar, so the bar radius r is added and the height of the reference point y<sub>P</sub> is subtracted:
+
+```math
+T = \sqrt{d^2 - x_P^2} + r - y_P
+```
+
 **Radial:** measured along the line from the wheel centre to the bar, from the wheel surface to the top of the bar. From O to the surface is R, to the top of the bar d + r. So:
 
 ```math
 A = d + r - R
-```
-
-**Topbar:** the bar sits vertically above a fixed reference point P, which is x<sub>P</sub> = 50 mm right of and y<sub>P</sub> = 20 mm above the wheel centre. So the bar centre is at x = x<sub>P</sub>. How high it is follows again from Pythagoras, because d is the slanted side of the triangle: height = √(d² − x<sub>P</sub>²). You measure vertically from P to the top edge of the bar:
-
-```math
-T = \sqrt{d^2 - x_P^2} + r - y_P
 ```
 
 **Frontbar:** the bar sits horizontally to the right of a reference point that is x<sub>F</sub> = 65 mm right of and y<sub>F</sub> = 30 mm above the wheel centre. This time the height is known (y<sub>F</sub>) and the distance to the right is wanted: √(d² − y<sub>F</sub>²). You measure horizontally to the right outer edge of the bar:
@@ -148,31 +148,32 @@ T = \sqrt{d^2 - x_P^2} + r - y_P
 F = \sqrt{d^2 - y_F^2} + r - x_F
 ```
 
-You can adjust the reference points to your machine under **Einstellungen** (settings) in the app.
+You can adjust the reference points to your machine under **Settings** in the app.
 
 ## 9. A complete worked example
 
-**Inputs:** wheel Ø 200 mm, L = 140 mm, α = 15°, bar Ø 6 mm, knife holder with Δq = 6 mm.
+**Inputs:** wheel Ø 200 mm, L = 140 mm, α = 15°, bar Ø 12 mm, knife holder with Δq = 6 mm, method Topbar.
 
 | Step | Calculation | Result |
 | --- | --- | --- |
 | Wheel radius | R = 200 / 2 | 100 mm |
-| Bar radius | r = 6 / 2 | 3 mm |
-| Length to bar centre | L′ = 140 − 3 | 137 mm |
-| Transverse distance | h = 3 + 6 | 9 mm |
+| Bar radius | r = 12 / 2 | 6 mm |
+| Length to bar centre | L′ = 140 − 6 | 134 mm |
+| Transverse distance | h = 6 + 6 | 12 mm |
 | Sine, cosine | sin 15° · cos 15° | 0.2588 · 0.9659 |
-| x | 137 · 0.9659 + 9 · 0.2588 = 132.33 + 2.33 | 134.66 mm |
-| y | 100 + 137 · 0.2588 − 9 · 0.9659 = 100 + 35.46 − 8.69 | 126.76 mm |
-| d | √(134.66² + 126.76²) = √(18,134 + 16,069) = √34,203 | 184.94 mm |
-| **Radial** | A = 184.94 + 3 − 100 | **87.9 mm** |
-| **Topbar** | T = √(184.94² − 50²) + 3 − 20 = 178.05 − 17 | **161.1 mm** |
-| **Frontbar** | F = √(184.94² − 30²) + 3 − 65 = 182.49 − 62 | **120.5 mm** |
+| x | 134 · 0.9659 + 12 · 0.2588 = 129.43 + 3.11 | 132.54 mm |
+| y | 100 + 134 · 0.2588 − 12 · 0.9659 = 100 + 34.68 − 11.59 | 123.09 mm |
+| d | √(132.54² + 123.09²) = √(17,567 + 15,151) = √32,718 | 180.88 mm |
+| Height of bar centre above O | √(180.88² − 50²) = √(32,718 − 2,500) | 173.83 mm |
+| **Topbar** | T = 173.83 + 6 − 20 | **159.8 mm** |
+
+For comparison, with the same inputs: **Radial** A = 180.88 + 6 − 100 = 86.9 mm, **Frontbar** F = √(180.88² − 30²) + 6 − 65 = 178.38 − 59 = 119.4 mm.
 
 These are exactly the values the app shows for these inputs.
 
 ## 10. The reverse check: from distance to angle
 
-Under "Mehr" (more) you can enter a measured distance and get the angle. The formula cannot simply be turned around, so the app does it like a guessing game:
+Under "More" you can enter a measured distance and get the angle. The formula cannot simply be turned around, so the app does it like a guessing game:
 
 1. It tries the angle in the middle of the possible range (0–89°) and calculates the distance for it.
 2. If that distance is too large, the angle must be smaller, so the upper half is dropped. If it is too small, the lower half is dropped.
@@ -182,13 +183,15 @@ This works because the distance always grows as the angle grows, so each distanc
 
 ## 11. How sensitive is the result?
 
-For the example above (Ø 200, L 140, 15°, Δq 6 mm):
+For the example above (Topbar, Ø 200, L 140, 15°, bar Ø 12, Δq 6 mm):
 
-| If this changes … | … the distance A changes by about |
+| If this changes … | … the Topbar value T changes by about |
 | --- | --- |
 | angle + 1° | + 1.3 mm |
-| wheel Ø − 1 mm (wear) | + 0.16 mm |
 | length L + 1 mm | + 0.9 mm |
+| wheel Ø − 1 mm (wear) | − 0.35 mm |
+
+With Topbar, T gets smaller when the wheel gets smaller. The reference point P is fixed relative to the wheel centre, but a smaller wheel needs the bar closer to the centre. So enter the new diameter after dressing.
 
 And the other way round:
 
