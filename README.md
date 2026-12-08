@@ -136,6 +136,8 @@ Ganz unten in der App wählst du die Sprache: Deutsch, English, Français, Espa�
 
 ## So wird gerechnet
 
+> **Ausführlich und anschaulich erklärt**, mit Zeichnungen und einer kompletten Beispielrechnung: [Wie SharpAngle rechnet – Schritt für Schritt](docs/calculation.de.md)
+
 Der Halter liegt auf der Bar und hakt dahinter. Deshalb liegt die Mitte der Bar um r unter der Auflagefläche und um r vor der Hakeninnenkante:
 
 ```math

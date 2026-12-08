@@ -136,6 +136,8 @@ At the very bottom of the app you choose the language: Deutsch, English, França
 
 ## How it is calculated
 
+> **Explained in detail and step by step**, with drawings and a complete worked example: [How SharpAngle calculates – step by step](docs/calculation.en.md)
+
 The holder rests on the bar and hooks behind it. So the bar centre sits r below the resting face and r in front of the inside edge of the hook:
 
 ```math
