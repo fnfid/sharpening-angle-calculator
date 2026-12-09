@@ -78,7 +78,7 @@ In the top left corner of the drawing you switch between **Topbar**, **Radial** 
 
 \* Wheel Ø 200 mm, L = 140 mm, α = 15°, knife holder Δq = 6 mm, bar Ø 12 mm.
 
-Below the large result, the values for the other two methods are shown in small print. You can change the position of the reference points under **Settings**.
+Below the large result, the values for the other two methods are shown in small print. The position of the reference points belongs to the machine and can be changed under **Settings** → **Machine**.
 
 ## Using the app in detail
 
@@ -103,10 +103,9 @@ Below the large result, the values for the other two methods are shown in small 
 Everything you rarely need is here:
 
 - Add wheels (**+ New**), rename, delete and enter the **Wheel Ø D**. Measure the diameter again after every dressing.
-- **Bar Ø** (default 12 mm).
 - **Favourite angles**: the three quick buttons.
 - **Extra longitudinal offset**: only needed if you do not measure L from the inside edge of the hook.
-- **Topbar / Frontbar: point sideways / point height**: position of the reference points relative to the wheel centre.
+- **Machine**: everything that belongs to the grinder is stored per machine: **Bar Ø** and the position of the reference points for **Topbar** and **Frontbar** (sideways and height, relative to the wheel centre). The default is **Tormek T-4** with bar Ø 12 mm, Topbar point 50/20 mm and Frontbar point 65/30 mm. The row of buttons switches the machine, **+ New** adds another one. Name and values are protected against accidental changes: only after tapping **Edit** can you change them (or delete the machine). Editing ends by itself as soon as you tap anything else or close the settings. A new machine starts with all values at 0 and opens straight for editing.
 
 ### More
 

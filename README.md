@@ -78,7 +78,7 @@ Oben links in der Zeichnung schaltest du um zwischen **Topbar**, **Radial** und 
 
 \* Scheibe Ø 200 mm, L = 140 mm, α = 15°, Messerhalter Δq = 6 mm, Bar Ø 12 mm.
 
-Unter dem großen Ergebnis stehen klein die Werte der beiden anderen Messarten. Die Lage der Messpunkte kannst du unter **Einstellungen** ändern.
+Unter dem großen Ergebnis stehen klein die Werte der beiden anderen Messarten. Die Lage der Messpunkte gehört zum jeweiligen Gerät und lässt sich unter **Einstellungen** → **Gerät** ändern.
 
 ## Bedienung im Detail
 
@@ -103,10 +103,9 @@ Unter dem großen Ergebnis stehen klein die Werte der beiden anderen Messarten. 
 Hier stellst du alles ein, was du selten brauchst:
 
 - Steine anlegen (**+ Neu**), umbenennen, löschen und den **Scheiben-Ø D** eintragen. Den Durchmesser nach jedem Abrichten neu messen.
-- **Bar-Ø** (Vorgabe 12 mm).
 - **Lieblingswinkel**: die drei Schnellknöpfe.
 - **Extra-Versatz längs**: nur nötig, wenn du L nicht ab der Innenkante des Hakens misst.
-- **Topbar / Frontbar: Punkt seitlich und Höhe**: Lage der Messpunkte relativ zur Scheibenmitte.
+- **Gerät**: Alles, was zur Schleifmaschine gehört, ist pro Gerät gespeichert: **Bar-Ø** und die Lage der Messpunkte für **Topbar** und **Frontbar** (seitlich und Höhe, relativ zur Scheibenmitte). Vorgegeben ist **Tormek T-4** mit Bar-Ø 12 mm, Topbar-Punkt 50/20 mm und Frontbar-Punkt 65/30 mm. Mit der Knopfreihe wechselst du das Gerät, mit **+ Neu** legst du ein weiteres an. Name und Werte sind gegen versehentliches Ändern geschützt: Erst nach Tippen auf **Bearbeiten** lassen sie sich ändern (oder das Gerät löschen). Das Bearbeiten endet von selbst, sobald du etwas anderes antippst oder die Einstellungen schließt. Bei einem neuen Gerät stehen alle Werte auf 0, es öffnet sich gleich zum Bearbeiten.
 
 ### Mehr
 

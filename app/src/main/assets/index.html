@@ -63,6 +63,13 @@ summary .lab{flex:none}summary b{font-weight:600;overflow:hidden;text-overflow:e
 .row label span,.hint{display:block;font-size:13px;color:var(--mut);line-height:1.3}
 .sm input{height:46px;font:600 18px Barlow,sans-serif;text-align:right;padding:0 40px 0 10px;border-radius:8px}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.devblk{border-top:1px solid var(--rule);padding-top:12px}
+.line2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.line2 [hidden]{display:none}
+.devf{display:grid;gap:12px;margin-top:8px}
+.row.wide{grid-template-columns:auto minmax(0,1fr)}.row.wide input{text-align:right}
+.devf input[readonly]{background:transparent;border-color:transparent;cursor:default}
+.devf.on{outline:2px dashed var(--acc);outline-offset:6px;border-radius:6px}
 select,.txt{height:46px;border:1.5px solid var(--rule);border-radius:8px;background:var(--field);color:var(--ink);font:600 17px Barlow,sans-serif;padding:0 10px;width:100%}
 .ghost{min-height:46px;padding:0 14px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);border-radius:8px;font:600 15px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
 .ghost.warn{border-color:var(--acc);color:var(--acc)}.ghost:disabled{opacity:.4;cursor:default}
@@ -132,13 +139,20 @@ th:first-child,td:first-child{text-align:left}tr.cur td{font-weight:700;color:va
       <div class="line"><select id="sel" data-ia="sel_aria" aria-label=""></select><button type="button" class="ghost" id="new" data-i="new"></button><button type="button" class="ghost" id="del"></button></div>
       <div class="row"><label for="nm" data-i="name"></label><input class="txt" id="nm" maxlength="40"></div>
       <div class="row"><label for="D"><span data-i="D"></span><span data-i="D_hint"></span></label><div class="in sm"><input id="D" inputmode="decimal"><i>mm</i></div></div>
-      <div class="row"><label for="b" data-i="bar"></label><div class="in sm"><input id="b" inputmode="decimal"><i>mm</i></div></div>
       <div><div class="lab" style="margin-bottom:6px" data-i="favs"></div><div class="f3" id="fe"></div></div>
       <div class="row"><label for="dl"><span data-i="dl"></span><span data-i="dl_hint"></span></label><div class="in sm"><input id="dl" inputmode="decimal"><i>mm</i></div></div>
+      <div class="devblk" id="devblk"><div class="lab" style="margin-bottom:6px" data-i="dev"></div>
+        <div class="hold" id="dbtns"></div>
+        <div class="line2"><button type="button" class="ghost" id="dnew" data-i="new"></button><button type="button" class="ghost" id="dedit"></button><button type="button" class="ghost" id="ddel" hidden></button></div>
+        <div class="devf" id="devf">
+      <div class="row wide"><label for="dnm" data-i="name"></label><input class="txt" id="dnm" maxlength="40" data-ia="dev_name" aria-label=""></div>
+      <div class="row"><label for="b" data-i="bar"></label><div class="in sm"><input id="b" inputmode="decimal"><i>mm</i></div></div>
       <div class="row"><label for="tx"><span data-i="tx"></span><span data-i="tx_hint"></span></label><div class="in sm"><input id="tx" inputmode="decimal"><i>mm</i></div></div>
       <div class="row"><label for="ty"><span data-i="ty"></span><span data-i="ty_hint"></span></label><div class="in sm"><input id="ty" inputmode="decimal"><i>mm</i></div></div>
       <div class="row"><label for="fx"><span data-i="fx"></span><span data-i="fx_hint"></span></label><div class="in sm"><input id="fx" inputmode="decimal"><i>mm</i></div></div>
       <div class="row"><label for="fy"><span data-i="fy"></span><span data-i="fy_hint"></span></label><div class="in sm"><input id="fy" inputmode="decimal"><i>mm</i></div></div>
+        </div>
+      </div>
     </div>
   </details>
 
@@ -171,12 +185,14 @@ const $=id=>document.getElementById(id);
 const LANGS=[['de','Deutsch'],['en','English'],['fr','Français'],['es','Español'],['it','Italiano'],['pt','Português'],['nl','Nederlands'],['pl','Polski'],['ja','日本語'],['zh','中文']];
 const I18N={
 de:{loc:`de-DE`,
+invalid_bar:`Für dieses Gerät fehlt noch der Bar-Ø (Einstellungen → Gerät).`,
+dev:`Gerät`,dev_new:`Gerät {n}`,dev_name:`Name des Geräts`,
 mode_aria:`Messart`,svg_aria:`Maßzeichnung Schleifscheibe, Bar und Schleifstück`,
 lab_rad:`Abstand Scheibe → Oberseite Bar`,lab_top:`Topbar: Messpunkt → Oberkante Bar`,lab_front:`Frontbar: Messpunkt → rechte Außenkante Bar`,
 len:`Länge Schleifstück L`,shorter:`1 mm kürzer`,longer:`1 mm länger`,
 angle:`Schleifwinkel`,angle_free:`Winkel frei eingeben`,deg_aria:`{v} Grad`,
 holder:`Halter · Versatz quer`,edit:`Bearbeiten`,done:`Fertig`,h_free:`Versatz quer frei eingeben`,h_name_aria:`Name des Halters`,h_val_aria:`Versatz in mm`,h_del_aria:`Halter löschen`,h_add:`+ Halter hinzufügen`,h_hint:`Versatz = Höhe der Schneide über der Fläche, mit der der Halter auf der Bar liegt.`,h_new:`Halter {n}`,
-stone:`Stein`,settings:`Einstellungen`,settings_sum:`Steine, Bar, Lieblingswinkel`,sel_aria:`Schleifstein wählen`,new:`+ Neu`,del:`Löschen`,del_confirm:`Wirklich?`,name:`Name`,noname:`Ohne Name`,
+stone:`Stein`,settings:`Einstellungen`,settings_sum:`Steine, Gerät, Lieblingswinkel`,sel_aria:`Schleifstein wählen`,new:`+ Neu`,del:`Löschen`,del_confirm:`Wirklich?`,name:`Name`,noname:`Ohne Name`,
 D:`Scheiben-Ø D`,D_hint:`nach Abrichten neu messen`,bar:`Bar-Ø`,favs:`Lieblingswinkel (für alle Steine)`,fav_aria:`Lieblingswinkel {n}`,
 dl:`Extra-Versatz längs`,dl_hint:`nur falls L nicht ab Innenkante Haken gemessen wird`,
 tx:`Topbar: Punkt seitlich`,tx_hint:`Messpunkt rechts von der Scheibenmitte, senkrecht unter der Bar`,ty:`Topbar: Punkt Höhe`,ty_hint:`Messpunkt über der Scheibenmitte`,
@@ -219,12 +235,14 @@ calc_h:`So wird gerechnet`,
 calc_note:`R = D/2, r = Bar-Radius, d = Scheibenmitte ↔ Bar-Mitte. Der Halter liegt mit seiner Unterseite oben auf der Bar und greift mit dem rechtwinkligen Haken dahinter (zwei Berührpunkte). Dadurch liegt die Bar-Mitte r unter der Bezugsfläche (h) und r vor der Hakeninnenkante (L′). L wird von der Innenkante des Hakens bis zur Schneide gemessen. α ist der Winkel zwischen Bezugsfläche und Scheibentangente. Δq ist der Versatz quer: Höhe der Schneide über der Auflagefläche auf der Bar; Δl ist ein Extra-Versatz längs, normalerweise 0. Radial: A wird auf der Linie zur Scheibenmitte von der Scheibe bis zur Oberseite der Bar gemessen. Topbar: Die Bar steht senkrecht über dem Messpunkt P (x<sub>P</sub> rechts, y<sub>P</sub> über der Scheibenmitte, Vorgabe 50 und 20 mm); T ist der senkrechte Abstand bis zur Oberkante der Bar. Frontbar: Die Bar liegt waagerecht rechts vom Messpunkt F (Vorgabe 65 mm rechts, 30 mm hoch); F wird waagerecht bis zur rechten Außenkante der Bar gemessen. Der Winkel hängt nur von d ab, deshalb führen alle Messarten zum gleichen Schliff.`},
 
 en:{loc:`en-GB`,
+invalid_bar:`This machine still needs a bar Ø (Settings → Machine).`,
+dev:`Machine`,dev_new:`Machine {n}`,dev_name:`Machine name`,
 mode_aria:`Measuring method`,svg_aria:`Dimensioned drawing of wheel, bar and workpiece`,
 lab_rad:`Distance wheel → top of bar`,lab_top:`Topbar: reference point → top edge of bar`,lab_front:`Frontbar: reference point → right outer edge of bar`,
 len:`Workpiece length L`,shorter:`1 mm shorter`,longer:`1 mm longer`,
 angle:`Grinding angle`,angle_free:`Enter angle`,deg_aria:`{v} degrees`,
 holder:`Holder · transverse offset`,edit:`Edit`,done:`Done`,h_free:`Enter offset`,h_name_aria:`Holder name`,h_val_aria:`Offset in mm`,h_del_aria:`Delete holder`,h_add:`+ Add holder`,h_hint:`Offset = height of the cutting edge above the face with which the holder rests on the bar.`,h_new:`Holder {n}`,
-stone:`Wheel`,settings:`Settings`,settings_sum:`Wheels, bar, favourite angles`,sel_aria:`Choose wheel`,new:`+ New`,del:`Delete`,del_confirm:`Sure?`,name:`Name`,noname:`Unnamed`,
+stone:`Wheel`,settings:`Settings`,settings_sum:`Wheels, machine, favourite angles`,sel_aria:`Choose wheel`,new:`+ New`,del:`Delete`,del_confirm:`Sure?`,name:`Name`,noname:`Unnamed`,
 D:`Wheel Ø D`,D_hint:`measure again after dressing`,bar:`Bar Ø`,favs:`Favourite angles (all wheels)`,fav_aria:`Favourite angle {n}`,
 dl:`Extra longitudinal offset`,dl_hint:`only if L is not measured from the inside of the hook`,
 tx:`Topbar: point sideways`,tx_hint:`reference point right of the wheel centre, vertically below the bar`,ty:`Topbar: point height`,ty_hint:`reference point above the wheel centre`,
@@ -267,12 +285,14 @@ calc_h:`How it is calculated`,
 calc_note:`R = D/2, r = bar radius, d = wheel centre ↔ bar centre. The holder rests with its underside on top of the bar and hooks behind it with the right-angled hook (two contact points). So the bar centre sits r below the reference face (h) and r in front of the inside of the hook (L′). L is measured from the inside edge of the hook to the cutting edge. α is the angle between reference face and wheel tangent. Δq is the transverse offset: height of the cutting edge above the resting face on the bar; Δl is an extra longitudinal offset, normally 0. Radial: A is measured along the line to the wheel centre, from the wheel to the top of the bar. Topbar: the bar sits vertically above reference point P (x<sub>P</sub> right of, y<sub>P</sub> above the wheel centre, default 50 and 20 mm); T is the vertical distance to the top edge of the bar. Frontbar: the bar sits horizontally to the right of reference point F (default 65 mm right, 30 mm up); F is measured horizontally to the right outer edge of the bar. The angle depends only on d, so all methods give the same grind.`},
 
 fr:{loc:`fr-FR`,
+invalid_bar:`Il manque encore le Ø de la barre pour cette machine (Réglages → Machine).`,
+dev:`Machine`,dev_new:`Machine {n}`,dev_name:`Nom de la machine`,
 mode_aria:`Méthode de mesure`,svg_aria:`Dessin coté de la meule, de la barre et de la pièce`,
 lab_rad:`Distance meule → dessus de la barre`,lab_top:`Topbar : point de mesure → bord supérieur de la barre`,lab_front:`Frontbar : point de mesure → bord extérieur droit de la barre`,
 len:`Longueur de la pièce L`,shorter:`1 mm de moins`,longer:`1 mm de plus`,
 angle:`Angle d’affûtage`,angle_free:`Saisir l’angle`,deg_aria:`{v} degrés`,
 holder:`Support · décalage transversal`,edit:`Modifier`,done:`Terminé`,h_free:`Saisir le décalage`,h_name_aria:`Nom du support`,h_val_aria:`Décalage en mm`,h_del_aria:`Supprimer le support`,h_add:`+ Ajouter un support`,h_hint:`Décalage = hauteur du tranchant au-dessus de la face par laquelle le support repose sur la barre.`,h_new:`Support {n}`,
-stone:`Meule`,settings:`Réglages`,settings_sum:`Meules, barre, angles favoris`,sel_aria:`Choisir la meule`,new:`+ Nouvelle`,del:`Supprimer`,del_confirm:`Sûr ?`,name:`Nom`,noname:`Sans nom`,
+stone:`Meule`,settings:`Réglages`,settings_sum:`Meules, machine, angles favoris`,sel_aria:`Choisir la meule`,new:`+ Nouvelle`,del:`Supprimer`,del_confirm:`Sûr ?`,name:`Nom`,noname:`Sans nom`,
 D:`Ø de la meule D`,D_hint:`remesurer après le dressage`,bar:`Ø de la barre`,favs:`Angles favoris (toutes les meules)`,fav_aria:`Angle favori {n}`,
 dl:`Décalage longitudinal supplémentaire`,dl_hint:`seulement si L n’est pas mesurée depuis l’intérieur du crochet`,
 tx:`Topbar : point latéral`,tx_hint:`point de mesure à droite du centre de la meule, à la verticale sous la barre`,ty:`Topbar : hauteur du point`,ty_hint:`point de mesure au-dessus du centre de la meule`,
@@ -315,12 +335,14 @@ calc_h:`Le calcul`,
 calc_note:`R = D/2, r = rayon de la barre, d = centre de la meule ↔ centre de la barre. Le support repose par sa face inférieure sur la barre et s’accroche derrière avec le crochet à angle droit (deux points de contact). Le centre de la barre se trouve donc r sous la face de référence (h) et r devant l’intérieur du crochet (L′). L se mesure de l’intérieur du crochet au tranchant. α est l’angle entre la face de référence et la tangente de la meule. Δq est le décalage transversal : hauteur du tranchant au-dessus de la face d’appui sur la barre ; Δl est un décalage longitudinal supplémentaire, normalement 0. Radial : A se mesure sur la ligne vers le centre de la meule, de la meule au dessus de la barre. Topbar : la barre est à la verticale du point de mesure P (x<sub>P</sub> à droite, y<sub>P</sub> au-dessus du centre, par défaut 50 et 20 mm) ; T est la distance verticale jusqu’au bord supérieur de la barre. Frontbar : la barre est horizontalement à droite du point F (par défaut 65 mm à droite, 30 mm en haut) ; F se mesure horizontalement jusqu’au bord extérieur droit de la barre. L’angle ne dépend que de d ; toutes les méthodes donnent donc le même affûtage.`},
 
 es:{loc:`es-ES`,
+invalid_bar:`A esta máquina aún le falta el Ø de la barra (Ajustes → Máquina).`,
+dev:`Máquina`,dev_new:`Máquina {n}`,dev_name:`Nombre de la máquina`,
 mode_aria:`Método de medición`,svg_aria:`Dibujo acotado de muela, barra y pieza`,
 lab_rad:`Distancia muela → parte superior de la barra`,lab_top:`Topbar: punto de medición → borde superior de la barra`,lab_front:`Frontbar: punto de medición → borde exterior derecho de la barra`,
 len:`Longitud de la pieza L`,shorter:`1 mm menos`,longer:`1 mm más`,
 angle:`Ángulo de afilado`,angle_free:`Introducir ángulo`,deg_aria:`{v} grados`,
 holder:`Soporte · desplazamiento transversal`,edit:`Editar`,done:`Listo`,h_free:`Introducir desplazamiento`,h_name_aria:`Nombre del soporte`,h_val_aria:`Desplazamiento en mm`,h_del_aria:`Eliminar soporte`,h_add:`+ Añadir soporte`,h_hint:`Desplazamiento = altura del filo sobre la cara con la que el soporte se apoya en la barra.`,h_new:`Soporte {n}`,
-stone:`Muela`,settings:`Ajustes`,settings_sum:`Muelas, barra, ángulos favoritos`,sel_aria:`Elegir muela`,new:`+ Nueva`,del:`Eliminar`,del_confirm:`¿Seguro?`,name:`Nombre`,noname:`Sin nombre`,
+stone:`Muela`,settings:`Ajustes`,settings_sum:`Muelas, máquina, ángulos favoritos`,sel_aria:`Elegir muela`,new:`+ Nueva`,del:`Eliminar`,del_confirm:`¿Seguro?`,name:`Nombre`,noname:`Sin nombre`,
 D:`Ø de la muela D`,D_hint:`volver a medir tras rectificar`,bar:`Ø de la barra`,favs:`Ángulos favoritos (todas las muelas)`,fav_aria:`Ángulo favorito {n}`,
 dl:`Desplazamiento longitudinal extra`,dl_hint:`solo si L no se mide desde el interior del gancho`,
 tx:`Topbar: punto lateral`,tx_hint:`punto de medición a la derecha del centro de la muela, en vertical bajo la barra`,ty:`Topbar: altura del punto`,ty_hint:`punto de medición sobre el centro de la muela`,
@@ -363,12 +385,14 @@ calc_h:`Cómo se calcula`,
 calc_note:`R = D/2, r = radio de la barra, d = centro de la muela ↔ centro de la barra. El soporte se apoya con su cara inferior sobre la barra y se engancha detrás con el gancho en ángulo recto (dos puntos de contacto). Por eso el centro de la barra queda r por debajo de la cara de referencia (h) y r por delante del interior del gancho (L′). L se mide desde el interior del gancho hasta el filo. α es el ángulo entre la cara de referencia y la tangente de la muela. Δq es el desplazamiento transversal: altura del filo sobre la cara de apoyo en la barra; Δl es un desplazamiento longitudinal extra, normalmente 0. Radial: A se mide sobre la línea hacia el centro, de la muela a la parte superior de la barra. Topbar: la barra está en vertical sobre el punto P (x<sub>P</sub> a la derecha, y<sub>P</sub> sobre el centro, por defecto 50 y 20 mm); T es la distancia vertical hasta el borde superior de la barra. Frontbar: la barra está en horizontal a la derecha del punto F (por defecto 65 mm a la derecha, 30 mm arriba); F se mide en horizontal hasta el borde exterior derecho. El ángulo solo depende de d, por eso todos los métodos dan el mismo afilado.`},
 
 it:{loc:`it-IT`,
+invalid_bar:`Per questa macchina manca ancora il Ø della barra (Impostazioni → Macchina).`,
+dev:`Macchina`,dev_new:`Macchina {n}`,dev_name:`Nome della macchina`,
 mode_aria:`Metodo di misura`,svg_aria:`Disegno quotato di mola, barra e pezzo`,
 lab_rad:`Distanza mola → lato superiore della barra`,lab_top:`Topbar: punto di misura → bordo superiore della barra`,lab_front:`Frontbar: punto di misura → bordo esterno destro della barra`,
 len:`Lunghezza del pezzo L`,shorter:`1 mm in meno`,longer:`1 mm in più`,
 angle:`Angolo di affilatura`,angle_free:`Inserisci angolo`,deg_aria:`{v} gradi`,
 holder:`Supporto · spostamento trasversale`,edit:`Modifica`,done:`Fatto`,h_free:`Inserisci spostamento`,h_name_aria:`Nome del supporto`,h_val_aria:`Spostamento in mm`,h_del_aria:`Elimina supporto`,h_add:`+ Aggiungi supporto`,h_hint:`Spostamento = altezza del filo sopra la faccia con cui il supporto poggia sulla barra.`,h_new:`Supporto {n}`,
-stone:`Mola`,settings:`Impostazioni`,settings_sum:`Mole, barra, angoli preferiti`,sel_aria:`Scegli la mola`,new:`+ Nuova`,del:`Elimina`,del_confirm:`Sicuro?`,name:`Nome`,noname:`Senza nome`,
+stone:`Mola`,settings:`Impostazioni`,settings_sum:`Mole, macchina, angoli preferiti`,sel_aria:`Scegli la mola`,new:`+ Nuova`,del:`Elimina`,del_confirm:`Sicuro?`,name:`Nome`,noname:`Senza nome`,
 D:`Ø della mola D`,D_hint:`rimisurare dopo la ravvivatura`,bar:`Ø della barra`,favs:`Angoli preferiti (tutte le mole)`,fav_aria:`Angolo preferito {n}`,
 dl:`Spostamento longitudinale extra`,dl_hint:`solo se L non è misurata dall’interno del gancio`,
 tx:`Topbar: punto laterale`,tx_hint:`punto di misura a destra del centro della mola, in verticale sotto la barra`,ty:`Topbar: altezza del punto`,ty_hint:`punto di misura sopra il centro della mola`,
@@ -411,12 +435,14 @@ calc_h:`Come si calcola`,
 calc_note:`R = D/2, r = raggio della barra, d = centro mola ↔ centro barra. Il supporto poggia con il lato inferiore sopra la barra e si aggancia dietro con il gancio ad angolo retto (due punti di contatto). Il centro della barra è quindi r sotto la faccia di riferimento (h) e r davanti all’interno del gancio (L′). L si misura dall’interno del gancio al filo. α è l’angolo tra faccia di riferimento e tangente della mola. Δq è lo spostamento trasversale: altezza del filo sopra la faccia d’appoggio sulla barra; Δl è uno spostamento longitudinale extra, normalmente 0. Radial: A si misura sulla linea verso il centro, dalla mola al lato superiore della barra. Topbar: la barra è in verticale sopra il punto P (x<sub>P</sub> a destra, y<sub>P</sub> sopra il centro, predefinito 50 e 20 mm); T è la distanza verticale fino al bordo superiore della barra. Frontbar: la barra è in orizzontale a destra del punto F (predefinito 65 mm a destra, 30 mm in alto); F si misura in orizzontale fino al bordo esterno destro. L’angolo dipende solo da d, quindi tutti i metodi danno la stessa affilatura.`},
 
 pt:{loc:`pt-PT`,
+invalid_bar:`Ainda falta o Ø da barra desta máquina (Definições → Máquina).`,
+dev:`Máquina`,dev_new:`Máquina {n}`,dev_name:`Nome da máquina`,
 mode_aria:`Método de medição`,svg_aria:`Desenho cotado da mó, barra e peça`,
 lab_rad:`Distância mó → topo da barra`,lab_top:`Topbar: ponto de medição → aresta superior da barra`,lab_front:`Frontbar: ponto de medição → aresta exterior direita da barra`,
 len:`Comprimento da peça L`,shorter:`1 mm a menos`,longer:`1 mm a mais`,
 angle:`Ângulo de afiação`,angle_free:`Introduzir ângulo`,deg_aria:`{v} graus`,
 holder:`Suporte · desvio transversal`,edit:`Editar`,done:`Concluído`,h_free:`Introduzir desvio`,h_name_aria:`Nome do suporte`,h_val_aria:`Desvio em mm`,h_del_aria:`Eliminar suporte`,h_add:`+ Adicionar suporte`,h_hint:`Desvio = altura do gume acima da face com que o suporte assenta na barra.`,h_new:`Suporte {n}`,
-stone:`Mó`,settings:`Definições`,settings_sum:`Mós, barra, ângulos favoritos`,sel_aria:`Escolher mó`,new:`+ Nova`,del:`Eliminar`,del_confirm:`Tem a certeza?`,name:`Nome`,noname:`Sem nome`,
+stone:`Mó`,settings:`Definições`,settings_sum:`Mós, máquina, ângulos favoritos`,sel_aria:`Escolher mó`,new:`+ Nova`,del:`Eliminar`,del_confirm:`Tem a certeza?`,name:`Nome`,noname:`Sem nome`,
 D:`Ø da mó D`,D_hint:`medir de novo após dressagem`,bar:`Ø da barra`,favs:`Ângulos favoritos (todas as mós)`,fav_aria:`Ângulo favorito {n}`,
 dl:`Desvio longitudinal extra`,dl_hint:`só se L não for medido a partir do interior do gancho`,
 tx:`Topbar: ponto lateral`,tx_hint:`ponto de medição à direita do centro da mó, na vertical abaixo da barra`,ty:`Topbar: altura do ponto`,ty_hint:`ponto de medição acima do centro da mó`,
@@ -459,12 +485,14 @@ calc_h:`Como é calculado`,
 calc_note:`R = D/2, r = raio da barra, d = centro da mó ↔ centro da barra. O suporte assenta com a face inferior em cima da barra e engancha por trás com o gancho em ângulo reto (dois pontos de contacto). Assim o centro da barra fica r abaixo da face de referência (h) e r à frente do interior do gancho (L′). L mede-se do interior do gancho até ao gume. α é o ângulo entre a face de referência e a tangente da mó. Δq é o desvio transversal: altura do gume acima da face de apoio na barra; Δl é um desvio longitudinal extra, normalmente 0. Radial: A mede-se na linha para o centro, da mó ao topo da barra. Topbar: a barra fica na vertical acima do ponto P (x<sub>P</sub> à direita, y<sub>P</sub> acima do centro, por omissão 50 e 20 mm); T é a distância vertical até à aresta superior da barra. Frontbar: a barra fica na horizontal à direita do ponto F (por omissão 65 mm à direita, 30 mm acima); F mede-se na horizontal até à aresta exterior direita. O ângulo depende só de d, por isso todos os métodos dão a mesma afiação.`},
 
 nl:{loc:`nl-NL`,
+invalid_bar:`Voor deze machine ontbreekt nog de stang-Ø (Instellingen → Machine).`,
+dev:`Machine`,dev_new:`Machine {n}`,dev_name:`Naam van de machine`,
 mode_aria:`Meetmethode`,svg_aria:`Maattekening van slijpschijf, stang en werkstuk`,
 lab_rad:`Afstand schijf → bovenkant stang`,lab_top:`Topbar: meetpunt → bovenrand stang`,lab_front:`Frontbar: meetpunt → rechter buitenrand stang`,
 len:`Lengte werkstuk L`,shorter:`1 mm korter`,longer:`1 mm langer`,
 angle:`Slijphoek`,angle_free:`Hoek invoeren`,deg_aria:`{v} graden`,
 holder:`Houder · dwarsverschuiving`,edit:`Bewerken`,done:`Klaar`,h_free:`Verschuiving invoeren`,h_name_aria:`Naam van de houder`,h_val_aria:`Verschuiving in mm`,h_del_aria:`Houder verwijderen`,h_add:`+ Houder toevoegen`,h_hint:`Verschuiving = hoogte van de snede boven het vlak waarmee de houder op de stang rust.`,h_new:`Houder {n}`,
-stone:`Steen`,settings:`Instellingen`,settings_sum:`Stenen, stang, favoriete hoeken`,sel_aria:`Steen kiezen`,new:`+ Nieuw`,del:`Verwijderen`,del_confirm:`Zeker?`,name:`Naam`,noname:`Zonder naam`,
+stone:`Steen`,settings:`Instellingen`,settings_sum:`Stenen, machine, favoriete hoeken`,sel_aria:`Steen kiezen`,new:`+ Nieuw`,del:`Verwijderen`,del_confirm:`Zeker?`,name:`Naam`,noname:`Zonder naam`,
 D:`Schijf-Ø D`,D_hint:`na het africhten opnieuw meten`,bar:`Stang-Ø`,favs:`Favoriete hoeken (alle stenen)`,fav_aria:`Favoriete hoek {n}`,
 dl:`Extra verschuiving in lengterichting`,dl_hint:`alleen als L niet vanaf de binnenkant van de haak wordt gemeten`,
 tx:`Topbar: punt zijwaarts`,tx_hint:`meetpunt rechts van het schijfmidden, verticaal onder de stang`,ty:`Topbar: hoogte punt`,ty_hint:`meetpunt boven het schijfmidden`,
@@ -507,12 +535,14 @@ calc_h:`Zo wordt gerekend`,
 calc_note:`R = D/2, r = stangstraal, d = schijfmidden ↔ stangmidden. De houder ligt met de onderkant op de stang en haakt er met de rechthoekige haak achter (twee contactpunten). Daardoor ligt het stangmidden r onder het referentievlak (h) en r voor de binnenkant van de haak (L′). L wordt gemeten van de binnenkant van de haak tot de snede. α is de hoek tussen referentievlak en raaklijn van de schijf. Δq is de dwarsverschuiving: hoogte van de snede boven het steunvlak op de stang; Δl is een extra verschuiving in lengterichting, normaal 0. Radial: A wordt gemeten op de lijn naar het midden, van de schijf tot de bovenkant van de stang. Topbar: de stang staat verticaal boven meetpunt P (x<sub>P</sub> rechts, y<sub>P</sub> boven het midden, standaard 50 en 20 mm); T is de verticale afstand tot de bovenrand van de stang. Frontbar: de stang ligt horizontaal rechts van meetpunt F (standaard 65 mm rechts, 30 mm hoog); F wordt horizontaal gemeten tot de rechter buitenrand. De hoek hangt alleen af van d, daarom geven alle methoden dezelfde slijpsnede.`},
 
 pl:{loc:`pl-PL`,
+invalid_bar:`Dla tej szlifierki brakuje jeszcze Ø pręta (Ustawienia → Szlifierka).`,
+dev:`Szlifierka`,dev_new:`Szlifierka {n}`,dev_name:`Nazwa szlifierki`,
 mode_aria:`Metoda pomiaru`,svg_aria:`Rysunek wymiarowy tarczy, pręta i przedmiotu`,
 lab_rad:`Odległość tarcza → góra pręta`,lab_top:`Topbar: punkt pomiarowy → górna krawędź pręta`,lab_front:`Frontbar: punkt pomiarowy → prawa zewnętrzna krawędź pręta`,
 len:`Długość przedmiotu L`,shorter:`1 mm krócej`,longer:`1 mm dłużej`,
 angle:`Kąt ostrzenia`,angle_free:`Wpisz kąt`,deg_aria:`{v} stopni`,
 holder:`Uchwyt · przesunięcie poprzeczne`,edit:`Edytuj`,done:`Gotowe`,h_free:`Wpisz przesunięcie`,h_name_aria:`Nazwa uchwytu`,h_val_aria:`Przesunięcie w mm`,h_del_aria:`Usuń uchwyt`,h_add:`+ Dodaj uchwyt`,h_hint:`Przesunięcie = wysokość ostrza nad powierzchnią, którą uchwyt opiera się na pręcie.`,h_new:`Uchwyt {n}`,
-stone:`Kamień`,settings:`Ustawienia`,settings_sum:`Kamienie, pręt, ulubione kąty`,sel_aria:`Wybierz kamień`,new:`+ Nowy`,del:`Usuń`,del_confirm:`Na pewno?`,name:`Nazwa`,noname:`Bez nazwy`,
+stone:`Kamień`,settings:`Ustawienia`,settings_sum:`Kamienie, szlifierka, ulubione kąty`,sel_aria:`Wybierz kamień`,new:`+ Nowy`,del:`Usuń`,del_confirm:`Na pewno?`,name:`Nazwa`,noname:`Bez nazwy`,
 D:`Ø tarczy D`,D_hint:`zmierzyć ponownie po obciąganiu`,bar:`Ø pręta`,favs:`Ulubione kąty (wszystkie kamienie)`,fav_aria:`Ulubiony kąt {n}`,
 dl:`Dodatkowe przesunięcie wzdłużne`,dl_hint:`tylko gdy L nie jest mierzone od wewnętrznej krawędzi haka`,
 tx:`Topbar: punkt w bok`,tx_hint:`punkt pomiarowy na prawo od środka tarczy, pionowo pod prętem`,ty:`Topbar: wysokość punktu`,ty_hint:`punkt pomiarowy nad środkiem tarczy`,
@@ -555,12 +585,14 @@ calc_h:`Jak to jest liczone`,
 calc_note:`R = D/2, r = promień pręta, d = środek tarczy ↔ środek pręta. Uchwyt leży spodem na pręcie i zahacza za niego prostokątnym hakiem (dwa punkty styku). Dlatego środek pręta leży r pod powierzchnią odniesienia (h) i r przed wewnętrzną krawędzią haka (L′). L mierzy się od wewnętrznej krawędzi haka do ostrza. α to kąt między powierzchnią odniesienia a styczną tarczy. Δq to przesunięcie poprzeczne: wysokość ostrza nad powierzchnią oporową na pręcie; Δl to dodatkowe przesunięcie wzdłużne, zwykle 0. Radial: A mierzy się na linii do środka, od tarczy do góry pręta. Topbar: pręt jest pionowo nad punktem P (x<sub>P</sub> na prawo, y<sub>P</sub> nad środkiem, domyślnie 50 i 20 mm); T to pionowa odległość do górnej krawędzi pręta. Frontbar: pręt leży poziomo na prawo od punktu F (domyślnie 65 mm w prawo, 30 mm w górę); F mierzy się poziomo do prawej zewnętrznej krawędzi. Kąt zależy tylko od d, dlatego wszystkie metody dają to samo ostrzenie.`},
 
 ja:{loc:`ja-JP`,
+invalid_bar:`この研ぎ機のバー径がまだ入力されていません（設定 → 研ぎ機）。`,
+dev:`研ぎ機`,dev_new:`研ぎ機 {n}`,dev_name:`研ぎ機の名前`,
 mode_aria:`測定方法`,svg_aria:`砥石・バー・研削物の寸法図`,
 lab_rad:`砥石 → バー上面までの距離`,lab_top:`Topbar：測定点 → バー上端`,lab_front:`Frontbar：測定点 → バー右外端`,
 len:`研削物の長さ L`,shorter:`1 mm 短く`,longer:`1 mm 長く`,
 angle:`研ぎ角`,angle_free:`角度を入力`,deg_aria:`{v} 度`,
 holder:`ホルダー · 横方向オフセット`,edit:`編集`,done:`完了`,h_free:`オフセットを入力`,h_name_aria:`ホルダー名`,h_val_aria:`オフセット（mm）`,h_del_aria:`ホルダーを削除`,h_add:`+ ホルダーを追加`,h_hint:`オフセット ＝ ホルダーがバーに載る面から刃先までの高さ。`,h_new:`ホルダー {n}`,
-stone:`砥石`,settings:`設定`,settings_sum:`砥石、バー、お気に入り角度`,sel_aria:`砥石を選択`,new:`+ 新規`,del:`削除`,del_confirm:`本当に？`,name:`名前`,noname:`名前なし`,
+stone:`砥石`,settings:`設定`,settings_sum:`砥石、研ぎ機、お気に入り角度`,sel_aria:`砥石を選択`,new:`+ 新規`,del:`削除`,del_confirm:`本当に？`,name:`名前`,noname:`名前なし`,
 D:`砥石径 D`,D_hint:`目直し後に再測定`,bar:`バー径`,favs:`お気に入り角度（全砥石共通）`,fav_aria:`お気に入り角度 {n}`,
 dl:`追加の縦方向オフセット`,dl_hint:`L をフック内側から測らない場合のみ`,
 tx:`Topbar：点の横位置`,tx_hint:`砥石中心の右側、バーの真下にある測定点`,ty:`Topbar：点の高さ`,ty_hint:`砥石中心より上の測定点`,
@@ -603,12 +635,14 @@ calc_h:`計算方法`,
 calc_note:`R = D/2、r = バー半径、d = 砥石中心 ↔ バー中心。ホルダーは下面がバーの上に載り、直角のフックでバーの後ろに掛かります（接点は 2 つ）。そのためバー中心は基準面より r 下（h）、フック内側より r 手前（L′）にあります。L はフック内側から刃先まで。α は基準面と砥石接線のなす角。Δq は横方向オフセット：バーへの載り面から刃先までの高さ。Δl は追加の縦方向オフセット（通常 0）。Radial：A は砥石中心へ向かう線上で、砥石からバー上面まで。Topbar：バーは測定点 P の真上（x<sub>P</sub> 右、y<sub>P</sub> 上、初期値 50 と 20 mm）。T はバー上端までの垂直距離。Frontbar：バーは測定点 F の右に水平（初期値 右 65 mm、上 30 mm）。F はバー右外端までの水平距離。角度は d だけで決まるので、どの方法でも同じ研ぎになります。`},
 
 zh:{loc:`zh-CN`,
+invalid_bar:`该磨刀机尚未填写托杆直径（设置 → 磨刀机）。`,
+dev:`磨刀机`,dev_new:`磨刀机 {n}`,dev_name:`磨刀机名称`,
 mode_aria:`测量方式`,svg_aria:`砂轮、托杆和工件的尺寸图`,
 lab_rad:`砂轮 → 托杆顶部的距离`,lab_top:`Topbar：测量点 → 托杆上沿`,lab_front:`Frontbar：测量点 → 托杆右外沿`,
 len:`工件长度 L`,shorter:`缩短 1 mm`,longer:`加长 1 mm`,
 angle:`磨削角`,angle_free:`输入角度`,deg_aria:`{v} 度`,
 holder:`夹具 · 横向偏移`,edit:`编辑`,done:`完成`,h_free:`输入偏移`,h_name_aria:`夹具名称`,h_val_aria:`偏移（mm）`,h_del_aria:`删除夹具`,h_add:`+ 添加夹具`,h_hint:`偏移 = 刃口高出夹具搭在托杆上的那个面的高度。`,h_new:`夹具 {n}`,
-stone:`砂轮`,settings:`设置`,settings_sum:`砂轮、托杆、常用角度`,sel_aria:`选择砂轮`,new:`+ 新建`,del:`删除`,del_confirm:`确定？`,name:`名称`,noname:`未命名`,
+stone:`砂轮`,settings:`设置`,settings_sum:`砂轮、磨刀机、常用角度`,sel_aria:`选择砂轮`,new:`+ 新建`,del:`删除`,del_confirm:`确定？`,name:`名称`,noname:`未命名`,
 D:`砂轮直径 D`,D_hint:`修整后重新测量`,bar:`托杆直径`,favs:`常用角度（所有砂轮）`,fav_aria:`常用角度 {n}`,
 dl:`额外纵向偏移`,dl_hint:`仅当 L 不是从钩子内侧量起时`,
 tx:`Topbar：测量点水平位置`,tx_hint:`砂轮中心右侧的测量点，位于托杆正下方`,ty:`Topbar：测量点高度`,ty_hint:`砂轮中心上方的测量点`,
@@ -680,9 +714,11 @@ function solveA(D,L,A,rb,h){let lo=0,hi=89;const f=a=>geo(D,L,a,rb,h).A-A;
 
 /* ---------- Zustand: Steine + Lieblingswinkel ---------- */
 /* Pro Stein nur der Durchmesser; Länge, Winkel, Bar, Versätze gelten steinübergreifend */
-const F=['D','L','a','b','dl','h'],WF=['L','a','b','dl','h','tx','ty','fx','fy'],DEF={D:'200',L:'140,0',a:'15',b:'12',dl:'0',h:'6',tx:'50',ty:'20',fx:'65',fy:'30'},FAV0=[15,20,25];
+const F=['D','L','a','b','dl','h'],WF=['L','a','dl','h'],DF=['b','tx','ty','fx','fy'],DEF={D:'200',L:'140,0',a:'15',b:'12',dl:'0',h:'6',tx:'50',ty:'20',fx:'65',fy:'30'},FAV0=[15,20,25];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fresh=(name,D)=>({id:uid(),name,D:String(D??DEF.D)});
+const DEV0=()=>[{id:uid(),name:'Tormek T-4',b:'12',tx:'50',ty:'20',fx:'65',fy:'30'}];
+const freshDev=n=>({id:uid(),name:n,b:'0',tx:'0',ty:'0',fx:'0',fy:'0'});
 const HOL0=()=>[{id:uid(),name:t('def_knife'),v:6},{id:uid(),name:t('def_direct'),v:0}];
 const STO0=()=>[fresh(t('def_normal'),'200'),fresh(t('def_japan'),'200'),fresh(t('def_strop'),'145')];
 function clean(x){if(!x||!Array.isArray(x.stones)||!x.stones.length)return null;
@@ -697,20 +733,26 @@ function clean(x){if(!x||!Array.isArray(x.stones)||!x.stones.length)return null;
   if(stones.length===1&&stones[0].name==='Stein 1'&&stones[0].D==='200')st2=STO0();
   if(holders.length===1&&holders[0].name==='Direkt auf Bar'&&holders[0].v===0)ho2=HOL0();
   /* Korrektur: frühere Messerhalter-Vorgaben 10 mm bzw. 8 mm, richtig sind 6 mm */
-  /* Korrektur: Messpunkt Topbar ist 50 mm rechts und 20 mm hoch (vorher vertauscht) */
-  if(w.tx==='20'&&w.ty==='50'){w.tx='50';w.ty='20'}
-  /* einmalig: Bar-Vorgabe von 6 auf 12 mm */
-  if(!(Number(x.m)>=2)&&w.b==='6')w.b='12';
+  /* Geräte (Bar-Ø und Messpunkte). Ältere Daten: bisherige Werte werden zum Gerät „Tormek T-4“ */
+  let devices;
+  if(Array.isArray(x.devices)&&x.devices.length){devices=x.devices.slice(0,20).map(o=>{const d={id:String(o&&o.id||uid()).slice(0,24),name:String(o&&o.name||'').slice(0,40)};DF.forEach(k=>d[k]=String(o&&o[k]!=null?o[k]:'0').slice(0,12));return d})}
+  else{const lg={};DF.forEach(k=>lg[k]=String(src[k]??DEV0()[0][k]).slice(0,12));
+    if(lg.tx==='20'&&lg.ty==='50'){lg.tx='50';lg.ty='20'}
+    if(!(Number(x.m)>=2)&&lg.b==='6')lg.b='12';
+    devices=[{id:uid(),name:'Tormek T-4',...lg}]}
+  const dev=devices.some(o=>o.id===x.dev)?String(x.dev):devices[0].id;
   const mh=ho2.find(o=>o.name==='Messerhalter'&&(o.v===10||o.v===8));if(mh){if(w.h===String(mh.v))w.h='6';mh.v=6}
-  return{t:Number(x.t)||0,cur:st2.some(st=>st.id===x.cur)?String(x.cur):st2[0].id,stones:st2,favs,holders:ho2,w,m:2,mode:['top','front'].includes(x.mode)?x.mode:'rad',lang:I18N[x.lang]?x.lang:undefined}}
+  return{t:Number(x.t)||0,devices,dev,cur:st2.some(st=>st.id===x.cur)?String(x.cur):st2[0].id,stones:st2,favs,holders:ho2,w,m:2,mode:['top','front'].includes(x.mode)?x.mode:'rad',lang:I18N[x.lang]?x.lang:undefined}}
 function loadLocal(){try{const x=clean(JSON.parse(localStorage.getItem('schleif2')||'null'));if(x)return x}catch(e){}
   const sts=STO0(),w={};WF.forEach(k=>w[k]=DEF[k]);
-  return{t:0,m:2,cur:sts[0].id,stones:sts,favs:FAV0.slice(),holders:HOL0(),w,mode:'rad'}}
+  const dvs=DEV0();
+  return{t:0,m:2,devices:dvs,dev:dvs[0].id,cur:sts[0].id,stones:sts,favs:FAV0.slice(),holders:HOL0(),w,mode:'rad'}}
 let S=loadLocal();
 const cur=()=>S.stones.find(st=>st.id===S.cur)||S.stones[0];
 const fmtL=x=>{const v=parseFloat(String(x).replace(',','.'));return isFinite(v)?fmt(v,1):String(x)};
-const toForm=()=>{const c=cur();$('D').value=c.D;WF.forEach(k=>$(k).value=S.w[k]??DEF[k]);$('L').value=fmtL($('L').value);$('nm').value=c.name};
-const fromForm=()=>{cur().D=$('D').value;WF.forEach(k=>S.w[k]=$(k).value)};
+const curDev=()=>S.devices.find(o=>o.id===S.dev)||S.devices[0];
+const toForm=()=>{const c=cur(),dv=curDev();$('D').value=c.D;WF.forEach(k=>$(k).value=S.w[k]??DEF[k]);DF.forEach(k=>$(k).value=dv[k]??'0');$('dnm').value=dv.name;$('L').value=fmtL($('L').value);$('nm').value=c.name};
+const fromForm=()=>{cur().D=$('D').value;WF.forEach(k=>S.w[k]=$(k).value);const dv=curDev();if(dEdit&&dv.id===editId)DF.forEach(k=>dv[k]=$(k).value)};
 
 function renderSB(){
   $('sbtns').innerHTML=S.stones.map(st=>{const d=parseFloat(String(st.D).replace(',','.'));
@@ -737,6 +779,33 @@ function renderFavs(){
   $('a').value=S.w.a;
   $('fe').innerHTML=S.favs.map((v,i)=>`<div class="in"><input data-fi="${i}" inputmode="decimal" aria-label="${esc(t('fav_aria',{n:i+1}))}" value="${esc(dec(v))}"><i>°</i></div>`).join('')}
 $('favs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('a').value=dec(S.favs[b.dataset.i]);upd(true)});
+
+/* Geräte: Knopfreihe in den Einstellungen, Name, Neu, Löschen */
+function renderDev(){
+  $('dbtns').innerHTML=S.devices.map(o=>{const nm=o.name.trim()||t('noname');
+    return`<button type="button" class="hb${o.id===S.dev?' on':''}" data-did="${esc(o.id)}" aria-pressed="${o.id===S.dev}"><span class="hn${nm.length>14?' sm':''}">${esc(nm)}</span></button>`}).join('');
+  $('ddel').disabled=S.devices.length<2;ddisarm()}
+let darmT=null,dEdit=false,editId=null;
+const DFI=['dnm',...DF];
+/* Gerätewerte werden nur im Bearbeiten-Modus und nur in genau das bearbeitete Gerät geschrieben */
+function commitDev(){const dv=S.devices.find(o=>o.id===editId);if(!dv)return false;DF.forEach(k=>dv[k]=$(k).value);dv.name=$('dnm').value;return true}
+function setDevEdit(on){const was=dEdit;
+  if(!on&&was&&commitDev()){renderDev();save()}
+  dEdit=!!on;editId=dEdit?S.dev:null;
+  DFI.forEach(k=>{$(k).readOnly=!dEdit;$(k).tabIndex=dEdit?0:-1});
+  $('devf').classList.toggle('on',dEdit);$('dedit').textContent=dEdit?t('done'):t('edit');$('ddel').hidden=!dEdit;ddisarm()}
+DFI.forEach(k=>$(k).addEventListener('focus',e=>{if(!e.target.readOnly)e.target.select()}));
+$('dedit').addEventListener('click',()=>{setDevEdit(!dEdit);if(dEdit){$('dnm').focus()}});
+/* Bearbeiten endet bei allem anderen: Klick/Fokus außerhalb, Einstellungen zu, andere Eingabe */
+document.addEventListener('pointerdown',e=>{if(dEdit&&!e.target.closest('#devblk'))setDevEdit(false)},true);
+document.addEventListener('focusin',e=>{if(dEdit&&!e.target.closest('#devblk'))setDevEdit(false)});
+$('setd').addEventListener('toggle',()=>{if(!$('setd').open&&dEdit)setDevEdit(false)});
+function ddisarm(){clearTimeout(darmT);const d=$('ddel');d.classList.remove('warn');d.textContent=t('del');d.dataset.arm=''}
+$('dbtns').addEventListener('click',e=>{const b=e.target.closest('.hb');if(!b)return;if(dEdit)setDevEdit(false);if(b.dataset.did===S.dev)return;fromForm();S.dev=b.dataset.did;toForm();renderDev();upd(false);save()});
+$('dnew').addEventListener('click',()=>{fromForm();if(dEdit)setDevEdit(false);const o=freshDev(t('dev_new',{n:S.devices.length+1}));S.devices.push(o);S.dev=o.id;toForm();renderDev();upd(false);save();setDevEdit(true);$('dnm').focus();$('dnm').select()});
+$('ddel').addEventListener('click',()=>{const d=$('ddel');if(S.devices.length<2)return;
+  if(!d.dataset.arm){d.dataset.arm='1';d.classList.add('warn');d.textContent=t('del_confirm');darmT=setTimeout(ddisarm,3500);return}
+  S.devices=S.devices.filter(o=>o.id!==S.dev);S.dev=S.devices[0].id;setDevEdit(false);toForm();renderDev();upd(false);save()});
 
 /* Halter: Knöpfe mit Namen + mm, freies Feld, Bearbeiten */
 let hEdit=false;
@@ -778,7 +847,7 @@ async function flush(){if(!dbRef||!dirty||writing)return;const j=JSON.stringify(
   finally{writing=false;if(dirty){clearTimeout(saveT);saveT=setTimeout(flush,1500+Math.random()*1500)}}}
 async function pull(){if(!dbRef||dirty||writing)return;
   try{const sn=await dbRef.get();const x=sn.exists?clean(sn.data()):null;
-    if(x&&x.t>S.t){S=x;lastJ=JSON.stringify(S);try{localStorage.setItem('schleif2',lastJ)}catch(e){}if(S.lang&&I18N[S.lang]&&S.lang!==LANG){LANG=S.lang;$('lang').value=LANG;applyLang()}renderFavs();renderHB();renderHE();toForm();renderStones();markMode();upd(false)}
+    if(x&&x.t>S.t){S=x;lastJ=JSON.stringify(S);try{localStorage.setItem('schleif2',lastJ)}catch(e){}if(S.lang&&I18N[S.lang]&&S.lang!==LANG){LANG=S.lang;$('lang').value=LANG;applyLang()}renderFavs();renderHB();renderHE();toForm();renderStones();renderDev();markMode();upd(false)}
     else if(!x||S.t>x.t){dirty=true;flush()}
     status('ok')}catch(e){status('err')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(saveT);flush()}else pull()});
@@ -911,8 +980,8 @@ function upd(persist){
   if(persist){fromForm();save()}
   const D=num('D'),L=num('L'),a=num('a'),bd=num('b'),dl=num('dl')||0,h=num('h')||0;
   document.querySelectorAll('#favs .fav').forEach(b=>b.classList.toggle('on',Math.abs(S.favs[b.dataset.i]-a)<1e-9));markHB();
-  if(persist)renderSB();
-  if(!(D>0&&L>0&&a>=0&&a<90&&bd>0)){$('out').innerHTML='–<small>mm</small>';$('warn').innerHTML='<div class="bad">'+esc(t('invalid'))+'</div>';return}
+  if(persist){renderSB();renderDev()}
+  if(!(D>0&&L>0&&a>=0&&a<90&&bd>0)){$('out').innerHTML='–<small>mm</small>';$('warn').innerHTML='<div class="bad">'+esc(t(bd>0?'invalid':'invalid_bar'))+'</div>';return}
   $('warn').textContent='';
   /* Haken liegt oben auf der Bar und greift dahinter: Bar-Mitte liegt r unter der Auflagefläche und r vor der Hakenfläche */
   const rb=bd/2,Lq=L-rb+dl,hq=rb+h,g=geo(D,Lq,a,rb,hq),md=S.mode,nv=(k,d)=>isFinite(num(k))?num(k):d,Pt={tx:nv('tx',50),ty:nv('ty',20),fx:nv('fx',65),fy:nv('fy',30)};
@@ -931,6 +1000,7 @@ function upd(persist){
 $('f').addEventListener('input',e=>{const t=e.target;
   if(t.id==='sel')return;
   if(t.id==='nm'){cur().name=t.value;renderStones();upd(false);save();return}
+  if(t.id==='dnm'){const dv=curDev();if(dEdit&&dv.id===editId){dv.name=t.value;renderDev();save()}return}
   if(t.dataset.hn){const o=S.holders.find(x=>x.id===t.dataset.hn);if(o){o.name=t.value;renderHB();save()}return}
   if(t.dataset.hv){const o=S.holders.find(x=>x.id===t.dataset.hv),v=parseFloat(t.value.replace(',','.'));if(o&&isFinite(v)&&Math.abs(v)<100){o.v=v;renderHB();save()}return}
   if(t.dataset.fi!=null){const v=parseFloat(t.value.replace(',','.'));if(isFinite(v)&&v>=0&&v<90){S.favs[t.dataset.fi]=v;
@@ -949,13 +1019,13 @@ function applyLang(){
   $('g_tips').innerHTML=t('tips').map(x=>`<li>${x}</li>`).join('');
   $('g_calc').innerHTML=t('calc_note');
   $('langlab').textContent=t('lang')+(LANG==='en'?'':' · Language');
-  $('del').textContent=t('del');
+  $('del').textContent=t('del');$('ddel').textContent=t('del');$('dedit').textContent=dEdit?t('done'):t('edit');
   status(stK);
 }
 const ls=$('lang');ls.innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');ls.value=LANG;
-ls.addEventListener('change',()=>{LANG=ls.value;S.lang=LANG;fromForm();applyLang();renderFavs();renderHB();renderHE();toForm();renderStones();upd(false);save()});
+ls.addEventListener('change',()=>{LANG=ls.value;S.lang=LANG;fromForm();applyLang();renderFavs();renderHB();renderHE();toForm();renderStones();renderDev();upd(false);save()});
 applyLang();
-renderFavs();renderHB();toForm();renderStones();markMode();upd(false);
+renderFavs();renderHB();toForm();renderStones();renderDev();setDevEdit(false);markMode();upd(false);
 }
 </script>
 </body>
