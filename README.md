@@ -21,6 +21,7 @@ Die App läuft auf Android ohne Internet und speichert Steine, Halter und Winkel
 - [Die Zeichnung lesen](#die-zeichnung-lesen)
 - [Die drei Messarten](#die-drei-messarten)
 - [Bedienung im Detail](#bedienung-im-detail)
+  - [Gerät (Schleifmaschine)](#gerät-schleifmaschine)
 - [Begriffe und Maße](#begriffe-und-maße)
 - [So wird gerechnet](#so-wird-gerechnet)
 - [Speichern](#speichern)
@@ -42,6 +43,7 @@ Aus diesen Werten berechnet die App, in welchem Abstand die Bar stehen muss, dam
 
 ## Schnellstart
 
+0. Einmalig: unter **Einstellungen** → **Gerät** prüfen, ob die Werte zu deiner Maschine passen. Vorgegeben ist die Tormek T-4, siehe [Gerät](#gerät-schleifmaschine).
 1. **Stein** antippen, auf dem du schleifst (z. B. Normal, Japan oder Abziehleder).
 2. **Halter** antippen (z. B. Messerhalter 6 mm).
 3. **Länge L** eingeben: von der Innenkante des Hakens bis zur Schneide.
@@ -105,7 +107,23 @@ Hier stellst du alles ein, was du selten brauchst:
 - Steine anlegen (**+ Neu**), umbenennen, löschen und den **Scheiben-Ø D** eintragen. Den Durchmesser nach jedem Abrichten neu messen.
 - **Lieblingswinkel**: die drei Schnellknöpfe.
 - **Extra-Versatz längs**: nur nötig, wenn du L nicht ab der Innenkante des Hakens misst.
-- **Gerät**: Alles, was zur Schleifmaschine gehört, ist pro Gerät gespeichert: **Bar-Ø** und die Lage der Messpunkte für **Topbar** und **Frontbar** (seitlich und Höhe, relativ zur Scheibenmitte). Vorgegeben ist **Tormek T-4** mit Bar-Ø 12 mm, Topbar-Punkt 50/20 mm und Frontbar-Punkt 65/30 mm. Mit der Knopfreihe wechselst du das Gerät, mit **+ Neu** legst du ein weiteres an. Name und Werte sind gegen versehentliches Ändern geschützt: Erst nach Tippen auf **Bearbeiten** lassen sie sich ändern (oder das Gerät löschen). Das Bearbeiten endet von selbst, sobald du etwas anderes antippst oder die Einstellungen schließt. Bei einem neuen Gerät stehen alle Werte auf 0, es öffnet sich gleich zum Bearbeiten.
+- **Gerät**: Bar-Ø und Messpunkte deiner Schleifmaschine, siehe den nächsten Abschnitt.
+
+### Gerät (Schleifmaschine)
+
+Alles, was zu deiner Schleifmaschine gehört, ist als **Gerät** gespeichert: der **Bar-Ø** und die Lage der Messpunkte für **Topbar** und **Frontbar**. Du findest es unter **Einstellungen** → **Gerät**.
+
+<p>
+  <img src="docs/device.png" width="300" alt="Gerät: Anzeige">
+  &nbsp;
+  <img src="docs/device-edit.png" width="300" alt="Gerät: Bearbeiten">
+</p>
+
+- **Vorgabe:** Eingerichtet ist die **Tormek T-4** mit Bar-Ø 12 mm, Topbar-Punkt 50 mm rechts und 20 mm über der Scheibenmitte und Frontbar-Punkt 65 mm rechts und 30 mm hoch.
+- **Gerät wechseln:** Den Knopf mit dem Gerätenamen antippen. Der Wechsel ändert nur Bar-Ø und Messpunkte. Länge, Winkel, Halter und Stein bleiben, wie sie sind.
+- **Schutz vor versehentlichem Ändern:** Name und die fünf Werte sind normalerweise nur lesbar (linkes Bild).
+- **Bearbeiten:** Nach Tippen auf **Bearbeiten** lassen sich die sechs Einträge ändern, und **Löschen** erscheint (rechtes Bild, gestrichelt umrandet). Das Bearbeiten endet mit **Fertig** oder von selbst, sobald du etwas anderes antippst, ein anderes Gerät wählst oder die Einstellungen schließt. Die Änderungen sind dann gespeichert.
+- **Neues Gerät:** Mit **+ Neu** legst du ein weiteres Gerät an, z. B. eine zweite Maschine. Alle Werte stehen dann auf 0, und das Gerät öffnet sich gleich zum Bearbeiten. Solange der Bar-Ø 0 ist, zeigt die App statt eines Ergebnisses den Hinweis, dass der Bar-Ø fehlt.
 
 ### Mehr
 
@@ -125,6 +143,7 @@ Ganz unten in der App wählst du die Sprache: Deutsch, English, Français, Espa�
 
 | Zeichen | Name | Erklärung |
 | --- | --- | --- |
+| Gerät | Schleifmaschine | speichert Bar-Ø und Messpunkte (Topbar, Frontbar); Vorgabe Tormek T-4 |
 | D | Scheibendurchmesser | aktueller Durchmesser des Steins; R = D/2 |
 | L | Länge | Innenkante des Hakens bis zur Schneide, parallel zum Halter |
 | α | Schleifwinkel | Winkel pro Seite zwischen der Auflagefläche des Halters und der Scheibentangente an der Schneide |
@@ -167,7 +186,7 @@ Der Winkel hängt nur von d ab. Wo die Bar um die Scheibe herum steht, spielt ke
 
 ## Speichern
 
-Alles wird automatisch gespeichert, sobald du etwas änderst: Steine, Halter, Lieblingswinkel, die letzten Werte und die Messart. Die Daten liegen nur auf dem Handy. Beim **Deinstallieren** der App gehen sie verloren, beim **Aktualisieren** bleiben sie erhalten.
+Alles wird automatisch gespeichert, sobald du etwas änderst: Steine, Geräte, Halter, Lieblingswinkel, die letzten Werte und die Messart. Die Daten liegen nur auf dem Handy. Beim **Deinstallieren** der App gehen sie verloren, beim **Aktualisieren** bleiben sie erhalten.
 
 ## Installieren und aktualisieren
 

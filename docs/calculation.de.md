@@ -148,7 +148,7 @@ A = d + r - R
 F = \sqrt{d^2 - y_F^2} + r - x_F
 ```
 
-Die Lage der Messpunkte kannst du in der App unter **Einstellungen** an deine Maschine anpassen.
+Die Lage der Messpunkte gehört zum Gerät und lässt sich in der App unter **Einstellungen** → **Gerät** an deine Maschine anpassen. Vorgegeben sind die Werte für die Tormek T-4.
 
 ## 9. Ein Beispiel komplett durchgerechnet
 

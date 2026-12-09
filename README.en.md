@@ -21,6 +21,7 @@ The app runs on Android without internet and stores your wheels, holders and ang
 - [Reading the drawing](#reading-the-drawing)
 - [The three measuring methods](#the-three-measuring-methods)
 - [Using the app in detail](#using-the-app-in-detail)
+  - [Machine (grinder)](#machine-grinder)
 - [Terms and dimensions](#terms-and-dimensions)
 - [How it is calculated](#how-it-is-calculated)
 - [Saving](#saving)
@@ -42,6 +43,7 @@ From these values the app calculates the bar setting that gives the angle you wa
 
 ## Quick start
 
+0. Once: check under **Settings** → **Machine** that the values match your grinder. The default is the Tormek T-4, see [Machine](#machine-grinder).
 1. Tap the **Wheel** you are grinding on, e.g. Normal, Japan or Leather strop.
 2. Tap the **Holder**, e.g. Knife holder 6 mm.
 3. Enter the **Workpiece length L**: from the inside edge of the hook to the cutting edge.
@@ -105,7 +107,23 @@ Everything you rarely need is here:
 - Add wheels (**+ New**), rename, delete and enter the **Wheel Ø D**. Measure the diameter again after every dressing.
 - **Favourite angles**: the three quick buttons.
 - **Extra longitudinal offset**: only needed if you do not measure L from the inside edge of the hook.
-- **Machine**: everything that belongs to the grinder is stored per machine: **Bar Ø** and the position of the reference points for **Topbar** and **Frontbar** (sideways and height, relative to the wheel centre). The default is **Tormek T-4** with bar Ø 12 mm, Topbar point 50/20 mm and Frontbar point 65/30 mm. The row of buttons switches the machine, **+ New** adds another one. Name and values are protected against accidental changes: only after tapping **Edit** can you change them (or delete the machine). Editing ends by itself as soon as you tap anything else or close the settings. A new machine starts with all values at 0 and opens straight for editing.
+- **Machine**: bar Ø and reference points of your grinder, see the next section.
+
+### Machine (grinder)
+
+Everything that belongs to your grinder is stored as a **Machine**: the **bar Ø** and the position of the reference points for **Topbar** and **Frontbar**. You find it under **Settings** → **Machine**.
+
+<p>
+  <img src="docs/en/device.png" width="300" alt="Machine: view">
+  &nbsp;
+  <img src="docs/en/device-edit.png" width="300" alt="Machine: editing">
+</p>
+
+- **Default:** the **Tormek T-4** is set up, with bar Ø 12 mm, Topbar point 50 mm right of and 20 mm above the wheel centre, and Frontbar point 65 mm right and 30 mm up.
+- **Switch machine:** tap the button with the machine's name. Switching only changes bar Ø and reference points; length, angle, holder and wheel stay as they are.
+- **Protected against accidental changes:** the name and the five values are normally read-only (left picture).
+- **Edit:** after tapping **Edit** you can change the six entries, and **Delete** appears (right picture, dashed outline). Editing ends with **Done**, or by itself as soon as you tap anything else, choose another machine or close the settings. Your changes are then saved.
+- **New machine:** **+ New** adds another machine, e.g. a second grinder. All values start at 0 and the machine opens straight for editing. While the bar Ø is 0, the app shows a hint that the bar Ø is missing instead of a result.
 
 ### More
 
@@ -125,6 +143,7 @@ At the very bottom of the app you choose the language: Deutsch, English, França
 
 | Symbol | Name | Explanation |
 | --- | --- | --- |
+| Machine | grinder | stores bar Ø and reference points (Topbar, Frontbar); default Tormek T-4 |
 | D | wheel diameter | current diameter of the wheel; R = D/2 |
 | L | length | inside edge of the hook to the cutting edge, parallel to the holder |
 | α | grinding angle | angle per side between the holder's resting face and the wheel tangent at the edge |
@@ -167,7 +186,7 @@ The angle depends only on d. Where the bar sits around the wheel does not matter
 
 ## Saving
 
-Everything is saved automatically as soon as you change it: wheels, holders, favourite angles, the last values and the measuring method. The data stays on the phone. **Uninstalling** the app deletes it, **updating** keeps it.
+Everything is saved automatically as soon as you change it: wheels, machines, holders, favourite angles, the last values and the measuring method. The data stays on the phone. **Uninstalling** the app deletes it, **updating** keeps it.
 
 ## Install and update
 

@@ -148,7 +148,7 @@ A = d + r - R
 F = \sqrt{d^2 - y_F^2} + r - x_F
 ```
 
-You can adjust the reference points to your machine under **Settings** in the app.
+The reference points belong to the machine and can be adjusted under **Settings** → **Machine** in the app. The defaults are the values for the Tormek T-4.
 
 ## 9. A complete worked example
 
