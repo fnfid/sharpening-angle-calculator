@@ -6,7 +6,10 @@
 
 Rechner für Schleifmaschinen mit einer Bar als Auflage. Du gibst ein, wie lang dein Schleifstück ist und welchen Winkel du willst. Die App sagt dir, wie weit die Bar eingestellt werden muss, und zeigt alles in einer maßstäblichen Zeichnung.
 
-Die App läuft auf Android ohne Internet und speichert Steine, Halter und Winkel auf dem Handy.
+SharpAngle gibt es auf zwei Wegen. Beide rechnen gleich, laufen ohne Internet und speichern Steine, Geräte, Halter und Winkel auf dem Gerät:
+
+- **Im Browser:** **[fnfid.github.io/sharpening-angle-calculator](https://fnfid.github.io/sharpening-angle-calculator/)**. Das klappt ohne Installation auf iPhone, iPad, Android, Tablet und PC und lässt sich wie eine App auf den Startbildschirm legen. Siehe [Im Browser nutzen](#im-browser-nutzen).
+- **Als Android-App:** Die APK gibt es unter [Releases](../../releases), siehe [Installieren](#installieren-und-aktualisieren).
 
 <p>
   <img src="docs/screen-main.png" width="280" alt="Hauptansicht der App">
@@ -25,6 +28,7 @@ Die App läuft auf Android ohne Internet und speichert Steine, Halter und Winkel
 - [Begriffe und Maße](#begriffe-und-maße)
 - [So wird gerechnet](#so-wird-gerechnet)
 - [Speichern](#speichern)
+- [Im Browser nutzen](#im-browser-nutzen)
 - [Installieren und aktualisieren](#installieren-und-aktualisieren)
 - [Projektaufbau](#projektaufbau)
 - [Hinweise](#hinweise)
@@ -186,13 +190,36 @@ Der Winkel hängt nur von d ab. Wo die Bar um die Scheibe herum steht, spielt ke
 
 ## Speichern
 
-Alles wird automatisch gespeichert, sobald du etwas änderst: Steine, Geräte, Halter, Lieblingswinkel, die letzten Werte und die Messart. Die Daten liegen nur auf dem Handy. Beim **Deinstallieren** der App gehen sie verloren, beim **Aktualisieren** bleiben sie erhalten.
+Alles wird automatisch gespeichert, sobald du etwas änderst: Steine, Geräte, Halter, Lieblingswinkel, die letzten Werte und die Messart. Die Daten bleiben auf deinem Gerät, es wird nichts ins Internet geschickt.
+
+- **Android-App:** Beim **Deinstallieren** gehen die Daten verloren, beim **Aktualisieren** bleiben sie erhalten.
+- **Browser:** Jeder Browser speichert seine eigenen Werte, siehe [Im Browser nutzen](#im-browser-nutzen).
+
+## Im Browser nutzen
+
+Adresse: **[fnfid.github.io/sharpening-angle-calculator](https://fnfid.github.io/sharpening-angle-calculator/)**
+
+Die Webseite kann alles, was die Android-App kann: die Zeichnung, die drei Messarten, Steine, Geräte, Halter, Lieblingswinkel und die 10 Sprachen. Sie ist kostenlos und zeigt keine Werbung. Es gibt keine Anmeldung und keine Cookies.
+
+**Ohne Internet:** Nach dem ersten Aufruf merkt sich der Browser die Seite. In der Werkstatt ohne Netz öffnest du sie einfach wieder. Hast du wieder Internet, lädt sie beim nächsten Öffnen automatisch die neueste Version.
+
+**Wie eine App auf den Startbildschirm legen:** Dann startet sie mit eigenem Symbol und ohne Adressleiste.
+
+- **iPhone und iPad (Safari):** Seite öffnen, unten auf das Teilen-Symbol (Quadrat mit Pfeil) tippen, dann **Zum Home-Bildschirm** und **Hinzufügen**.
+- **Android (Chrome):** Seite öffnen, oben rechts auf das Menü **⋮** tippen, dann **Zum Startbildschirm hinzufügen** oder **App installieren**.
+- **PC (Chrome oder Edge):** In der Adressleiste rechts auf das Symbol **Installieren** klicken.
+
+**Gespeicherte Werte:** Jeder Browser auf jedem Gerät speichert seine eigenen Steine, Geräte und Winkel. Webseite und Android-App teilen ihre Daten nicht. Löschst du die Browserdaten („Verlauf und Websitedaten löschen“), sind die Werte weg. Im privaten Modus bzw. Inkognito-Modus wird nichts dauerhaft gespeichert.
+
+**Ganz unten auf der Seite** findest du Links zur Android-App, zum Quellcode und zur [Erklärung der Berechnung](docs/calculation.de.md).
 
 ## Installieren und aktualisieren
 
 **Installieren:** Unter [Releases](../../releases) die neueste `SharpAngle.apk` aufs Handy laden und öffnen. Android fragt einmal, ob du Apps aus dieser Quelle zulassen willst.
 
 **Aktualisieren:** Die ganze Oberfläche steckt in einer Datei, `app/src/main/assets/index.html`. Neue Version dort hochladen (Add file → Upload files → Commit changes). GitHub baut die App automatisch unter [Actions](../../actions) und legt sie unter Releases ab. Die neue APK über die alte installieren, nicht vorher deinstallieren.
+
+**Webseite aktualisieren:** Die Browser-Version steckt in `docs/index.html`. Neue Version dort hochladen. GitHub Pages veröffentlicht sie nach 1–2 Minuten automatisch. Änderungen nur in `docs/` oder an Beschreibungen (`.md`) bauen keine neue APK.
 
 ## Projektaufbau
 
@@ -203,8 +230,14 @@ app/
   src/main/res/                App-Symbol, Farben, Name
   build.gradle                 Bau-Einstellungen, Versionsnummer
   debug.keystore               fester Schlüssel, damit Updates über die alte Version passen
-.github/workflows/build-apk.yml   baut die APK bei jeder Änderung
-docs/                          Bilder für diese Beschreibung
+.github/workflows/build-apk.yml   baut die APK, wenn sich die App ändert
+docs/
+  index.html                   Browser-Version (GitHub Pages), mit Beschreibung für Suchmaschinen
+  sw.js                        sorgt dafür, dass die Webseite ohne Internet läuft
+  manifest.webmanifest, icon*  Name und Symbol für den Startbildschirm
+  sitemap.xml                  Seitenliste für Suchmaschinen
+  calculation.de.md / .en.md   Erklärung der Berechnung
+  *.png, en/, calc/            Bilder für die Beschreibungen
 ```
 
 ## Hinweise
@@ -213,6 +246,7 @@ docs/                          Bilder für diese Beschreibung
 - Prüfe neue Einstellungen mit dem Filzstift-Test, bevor du viel Material abnimmst.
 - Die Berechnung setzt voraus, dass die Schneide an der Scheibe anliegt und L, Δq und D richtig gemessen sind.
 - Nutzung auf eigene Verantwortung, ohne Gewähr.
+- SharpAngle ist ein privates Projekt und nicht mit Tormek AB verbunden. Tormek ist eine Marke der Tormek AB.
 
 ## Lizenz
 

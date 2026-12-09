@@ -6,7 +6,12 @@
 
 A calculator for grinding machines that use a bar as tool rest. You enter how long your workpiece is and which angle you want. The app tells you where to set the bar and shows everything in a drawing to scale.
 
-The app runs on Android without internet and stores your wheels, holders and angles on the phone. The app can be switched to English and eight other languages at the very bottom. The screenshots show the English interface.
+SharpAngle comes in two forms. Both calculate the same way, work without internet and store your wheels, machines, holders and angles on the device:
+
+- **In your browser:** **[fnfid.github.io/sharpening-angle-calculator](https://fnfid.github.io/sharpening-angle-calculator/)**. No installation needed, on iPhone, iPad, Android, tablet and PC, and it can be added to the home screen like an app. See [Using it in the browser](#using-it-in-the-browser).
+- **As an Android app:** get the APK from [Releases](../../releases), see [Install](#install-and-update).
+
+The language can be switched to English and eight other languages at the very bottom. The screenshots show the English interface.
 
 <p>
   <img src="docs/en/screen-main.png" width="280" alt="Main screen of the app">
@@ -25,6 +30,7 @@ The app runs on Android without internet and stores your wheels, holders and ang
 - [Terms and dimensions](#terms-and-dimensions)
 - [How it is calculated](#how-it-is-calculated)
 - [Saving](#saving)
+- [Using it in the browser](#using-it-in-the-browser)
 - [Install and update](#install-and-update)
 - [Project structure](#project-structure)
 - [Notes](#notes)
@@ -186,13 +192,36 @@ The angle depends only on d. Where the bar sits around the wheel does not matter
 
 ## Saving
 
-Everything is saved automatically as soon as you change it: wheels, machines, holders, favourite angles, the last values and the measuring method. The data stays on the phone. **Uninstalling** the app deletes it, **updating** keeps it.
+Everything is saved automatically as soon as you change it: wheels, machines, holders, favourite angles, the last values and the measuring method. The data stays on your device, nothing is sent over the internet.
+
+- **Android app:** **uninstalling** deletes the data, **updating** keeps it.
+- **Browser:** each browser keeps its own values, see [Using it in the browser](#using-it-in-the-browser).
+
+## Using it in the browser
+
+Address: **[fnfid.github.io/sharpening-angle-calculator](https://fnfid.github.io/sharpening-angle-calculator/)**
+
+The web page does everything the Android app does: the drawing, the three measuring methods, wheels, machines, holders, favourite angles and the 10 languages. It is free and has no ads. There is no sign-up and there are no cookies.
+
+**Without internet:** after the first visit the browser keeps the page. In a workshop without a connection, simply open it again. When you are online again, it loads the newest version automatically the next time you open it.
+
+**Add it to the home screen like an app:** it then starts with its own icon and without the address bar.
+
+- **iPhone and iPad (Safari):** open the page, tap the share icon (square with arrow), then **Add to Home Screen** and **Add**.
+- **Android (Chrome):** open the page, tap the menu **⋮** at the top right, then **Add to Home screen** or **Install app**.
+- **PC (Chrome or Edge):** click the **Install** icon on the right of the address bar.
+
+**Saved values:** each browser on each device keeps its own wheels, machines and angles. The web page and the Android app do not share data. Clearing the browser data ("clear history and website data") removes the values. In private or incognito mode nothing is kept.
+
+**At the very bottom of the page** you find links to the Android app, the source code and the [explanation of the calculation](docs/calculation.en.md).
 
 ## Install and update
 
 **Install:** Download the latest `SharpAngle.apk` from [Releases](../../releases) to your phone and open it. Android asks once whether to allow apps from this source.
 
 **Update:** The whole interface is one file, `app/src/main/assets/index.html`. Upload the new version there (Add file → Upload files → Commit changes). GitHub builds the app automatically under [Actions](../../actions) and puts it under Releases. Install the new APK over the old one, do not uninstall first.
+
+**Update the web page:** the browser version is `docs/index.html`. Upload the new version there. GitHub Pages publishes it automatically after 1–2 minutes. Changes only in `docs/` or to descriptions (`.md`) do not build a new APK.
 
 ## Project structure
 
@@ -203,8 +232,14 @@ app/
   src/main/res/                app icon, colours, name
   build.gradle                 build settings, version number
   debug.keystore               fixed key so updates install over the old version
-.github/workflows/build-apk.yml   builds the APK on every change
-docs/                          images for this description
+.github/workflows/build-apk.yml   builds the APK when the app changes
+docs/
+  index.html                   browser version (GitHub Pages), with description for search engines
+  sw.js                        makes the web page work without internet
+  manifest.webmanifest, icon*  name and icon for the home screen
+  sitemap.xml                  page list for search engines
+  calculation.de.md / .en.md   explanation of the calculation
+  *.png, en/, calc/            images for the descriptions
 ```
 
 ## Notes
@@ -213,6 +248,7 @@ docs/                          images for this description
 - Check new settings with the marker-pen test before removing a lot of material.
 - The calculation assumes that the cutting edge touches the wheel and that L, Δq and D are measured correctly.
 - Use at your own risk, no warranty.
+- SharpAngle is a private project and not affiliated with Tormek AB. Tormek is a trademark of Tormek AB.
 
 ## License
 

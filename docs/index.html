@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharpAngle – Sharpening Angle Calculator for Tormek &amp; Tool-Rest Grinders</title>
+<meta name="description" content="Free sharpening angle calculator for Tormek and other grinders with a tool rest bar: find the bar setting for knives, chisels and scissors. Works offline, 10 languages.">
+<link rel="canonical" href="https://fnfid.github.io/sharpening-angle-calculator/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SharpAngle">
+<meta property="og:title" content="SharpAngle – Sharpening Angle Calculator">
+<meta property="og:description" content="Free sharpening angle calculator for Tormek and other grinders with a tool rest bar: find the bar setting for knives, chisels and scissors. Works offline, 10 languages.">
+<meta property="og:url" content="https://fnfid.github.io/sharpening-angle-calculator/">
+<meta property="og:image" content="https://fnfid.github.io/sharpening-angle-calculator/en/screen-main.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="SharpAngle">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SharpAngle", "url": "https://fnfid.github.io/sharpening-angle-calculator/", "description": "Free sharpening angle calculator for Tormek and other grinders with a tool rest bar: find the bar setting for knives, chisels and scissors. Works offline, 10 languages.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web, Android", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "isAccessibleForFree": true, "inLanguage": ["de", "en", "fr", "es", "it", "pt", "nl", "pl", "ja", "zh"], "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/fnfid/sharpening-angle-calculator", "image": "https://fnfid.github.io/sharpening-angle-calculator/icon-512.png"}</script>
+<style>
+/* VOICE: ruhig, werkstattnah, ein Handgriff = ein Ergebnis
+   IDEA: Fertigungszeichnung, die live nachgezeichnet wird – die Zeichnung erklärt alles
+   PICTURE: maßstäbliche Skizze Scheibe–Bar–Werkstück, oben, mit allen Maßen
+   COLOUR and TYPE: Papierweiß, Graphit, Funkenorange nur für das Ergebnis; Barlow Condensed + Barlow
+   LAYOUT: Handy: Zeichnung → Ergebnis → Länge (±) → Winkel → eingeklappte Einstellungen; Desktop: zwei Spalten */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1b1f23;--mut:#5d656d;--line:#2a2f35;--rule:#d7dbdf;--stone:#d8d3ca;--stone2:#bfb8ad;--acc:#d9480f;--dim:#1d5fa8;--field:#f3f5f6}
+@media(prefers-color-scheme:dark){:root{--bg:#121518;--ink:#e7eaec;--mut:#9aa3ab;--line:#d5dade;--rule:#2c3238;--stone:#3b3a37;--stone2:#2c2b29;--acc:#ff8a3d;--dim:#7fb4ec;--field:#1b2024}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Roboto,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font-family:inherit}
+.app{max-width:1180px;margin:0 auto;padding:12px max(4vw,12px) 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:start}
+.fig{position:relative;height:min(64vh,580px);border:1.5px solid var(--line);border-radius:4px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.mode{position:absolute;top:8px;left:8px;z-index:2;display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.mode button{min-height:38px;min-width:64px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;touch-action:manipulation}
+.mode button+button{border-left:1.5px solid var(--line)}
+.mode button.on{background:var(--ink);color:var(--bg)}
+.lab{font:600 15px "Barlow Condensed","sans-serif-condensed",Roboto,sans-serif;color:var(--mut);letter-spacing:.01em}
+.res{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 0 10px;border-bottom:1.5px solid var(--line)}
+.big{font:700 clamp(58px,15vw,84px)/1 "Barlow Condensed","sans-serif-condensed",Roboto,sans-serif;color:var(--acc);white-space:nowrap}
+.big small{font-size:.36em;color:var(--ink);margin-left:5px}
+.blk{margin-top:16px}
+.step{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;margin-top:6px}
+.btn{min-height:60px;border:1.5px solid var(--rule);background:var(--field);color:var(--ink);border-radius:10px;font:600 30px/1 Barlow,sans-serif;cursor:pointer;touch-action:manipulation}
+.btn:active{background:var(--rule)}
+.in{position:relative}
+.in input{width:100%;height:60px;border:1.5px solid var(--rule);border-radius:10px;background:var(--field);color:var(--ink);font:700 32px "Barlow Condensed","sans-serif-condensed",Roboto,sans-serif;text-align:center;padding:0 38px}
+.in i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:15px;pointer-events:none}
+.favs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);gap:8px;margin-top:6px}
+.fav{min-height:52px;border:1.5px solid var(--rule);background:var(--field);color:var(--ink);border-radius:10px;font:700 24px "Barlow Condensed",sans-serif;cursor:pointer;touch-action:manipulation}
+.fav.on{border:2px solid var(--acc);color:var(--acc);background:transparent}
+.favs .in input{height:52px;font-size:22px;padding:0 24px 0 8px}
+.favs .in i{right:9px}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.link{background:none;border:0;color:var(--dim);font:600 14px Barlow,sans-serif;min-height:36px;cursor:pointer;padding:0 2px}
+.hold{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}
+.hb{min-height:52px;padding:4px 10px;border:1.5px solid var(--rule);background:var(--field);color:var(--ink);border-radius:10px;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;max-width:100%}
+.hb .hn{font:600 14px/1.15 Barlow,sans-serif;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.hb .hn.sm{font-size:12px}
+.hb .hv{font:700 18px "Barlow Condensed",sans-serif}
+.hb.on{border:2px solid var(--acc);color:var(--acc);background:transparent}
+.hin input{height:100%;min-height:52px;font-size:22px;padding:0 36px 0 8px}
+.hed[hidden]{display:none}.hed{display:grid;gap:8px;margin-top:8px;padding:10px;border:1.5px dashed var(--rule);border-radius:10px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 96px 46px;gap:8px}
+.hrow .in input{height:46px;font:600 18px Barlow,sans-serif;text-align:right;padding:0 44px 0 8px;border-radius:8px}
+.x{min-height:46px;border:1.5px solid var(--rule);background:transparent;color:var(--mut);border-radius:8px;font:600 20px Barlow,sans-serif;cursor:pointer}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details{border-top:1px solid var(--rule);margin-top:18px}
+summary{cursor:pointer;min-height:50px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;margin-right:6px;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s;flex:none}
+details[open]>summary::after{transform:rotate(45deg)}
+summary .lab{flex:none}summary b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set{display:grid;gap:12px;padding:4px 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+.row label span,.hint{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.sm input{height:46px;font:600 18px Barlow,sans-serif;text-align:right;padding:0 40px 0 10px;border-radius:8px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.devblk{border-top:1px solid var(--rule);padding-top:12px}
+.line2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.line2 [hidden]{display:none}
+.devf{display:grid;gap:12px;margin-top:8px}
+.row.wide{grid-template-columns:auto minmax(0,1fr)}.row.wide input{text-align:right}
+.devf input[readonly]{background:transparent;border-color:transparent;cursor:default}
+.devf.on{outline:2px dashed var(--acc);outline-offset:6px;border-radius:6px}
+select,.txt{height:46px;border:1.5px solid var(--rule);border-radius:8px;background:var(--field);color:var(--ink);font:600 17px Barlow,sans-serif;padding:0 10px;width:100%}
+.ghost{min-height:46px;padding:0 14px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);border-radius:8px;font:600 15px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.ghost.warn{border-color:var(--acc);color:var(--acc)}.ghost:disabled{opacity:.4;cursor:default}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f3 .in input{height:46px;font-size:20px;padding:0 22px 0 6px}.f3 .in i{right:8px}
+h3{margin:14px 0 4px;font:600 17px "Barlow Condensed",sans-serif}
+.bad{color:var(--acc);font-weight:600;font-size:14px;margin-top:6px}
+.foot{margin-top:18px;font-size:13px;color:var(--mut);line-height:1.6}.foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}.foot p{margin:4px 0 0}
+.status{font-size:13px;color:var(--mut);margin-top:14px}
+.langrow{display:flex;align-items:center;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--rule)}
+.langrow label{font-size:14px;color:var(--mut)}
+.langrow select{width:auto;min-width:160px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:4px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th{font-weight:600;color:var(--mut);font-size:14px}
+th:first-child,td:first-child{text-align:left}tr.cur td{font-weight:700;color:var(--acc)}
+.formula{background:var(--field);border-left:3px solid var(--line);padding:10px 12px;font:500 15px/1.7 Barlow,sans-serif;overflow-x:auto;white-space:nowrap}
+.note{font-size:14px;color:var(--mut)}
+.how{margin:0;padding-left:1.3em;font-size:15px}.how li{margin:.45em 0}.how b{font-weight:600}
+.tools{display:grid;gap:0;border-top:1px solid var(--rule)}
+.tool{padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.4}
+.tool .tn{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.tool .ta2{font:700 17px "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap}
+.tool p{margin:3px 0 0;color:var(--mut);font-size:14px}
+.inv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
+.inv output{font:700 28px "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);gap:12px}.fig{height:min(40vh,320px)}}
+@media(prefers-reduced-motion:reduce){summary::after{transition:none}}
+</style>
+</head>
+<body>
+<form class="app" id="f" autocomplete="off">
+<div class="fig" id="fig"><div class="mode" role="group" data-ia="mode_aria" aria-label="Messart"><button type="button" data-m="top">Topbar</button><button type="button" data-m="rad">Radial</button><button type="button" data-m="front">Frontbar</button></div><svg id="svg" role="img" data-ia="svg_aria" aria-label=""></svg></div>
+
+<div>
+  <div class="res" aria-live="polite">
+    <div><div class="lab" id="olab">Abstand Scheibe → Oberseite Bar</div><div class="big" id="out">–<small>mm</small></div><div class="hint" id="other" style="font-size:14px;margin-top:4px"></div></div>
+  </div>
+  <div id="warn"></div>
+
+  <div class="blk">
+    <label class="lab" for="L" data-i="len"></label>
+    <div class="step">
+      <button type="button" class="btn" data-s="-1" data-ia="shorter" aria-label="">−</button>
+      <div class="in"><input id="L" inputmode="decimal" enterkeyhint="done"><i>mm</i></div>
+      <button type="button" class="btn" data-s="1" data-ia="longer" aria-label="">+</button>
+    </div>
+  </div>
+
+  <div class="blk">
+    <label class="lab" for="a" data-i="angle"></label>
+    <div class="favs" id="favs"></div>
+  </div>
+
+  <div class="blk">
+    <div class="hh"><label class="lab" for="h" data-i="holder"></label><button type="button" class="link" id="hedit"></button></div>
+    <div class="hold"><div id="hbtns" style="display:contents"></div><div class="in hin"><input id="h" inputmode="decimal" data-ia="h_free" aria-label=""><i>mm</i></div></div>
+    <div class="hed" id="hed" hidden></div>
+  </div>
+
+  <div class="blk">
+    <div class="lab" data-i="stone"></div>
+    <div class="hold" id="sbtns"></div>
+  </div>
+
+  <details id="setd">
+    <summary><span class="lab" data-i="settings"></span><b data-i="settings_sum"></b></summary>
+    <div class="set">
+      <div class="line"><select id="sel" data-ia="sel_aria" aria-label=""></select><button type="button" class="ghost" id="new" data-i="new"></button><button type="button" class="ghost" id="del"></button></div>
+      <div class="row"><label for="nm" data-i="name"></label><input class="txt" id="nm" maxlength="40"></div>
+      <div class="row"><label for="D"><span data-i="D"></span><span data-i="D_hint"></span></label><div class="in sm"><input id="D" inputmode="decimal"><i>mm</i></div></div>
+      <div><div class="lab" style="margin-bottom:6px" data-i="favs"></div><div class="f3" id="fe"></div></div>
+      <div class="row"><label for="dl"><span data-i="dl"></span><span data-i="dl_hint"></span></label><div class="in sm"><input id="dl" inputmode="decimal"><i>mm</i></div></div>
+      <div class="devblk" id="devblk"><div class="lab" style="margin-bottom:6px" data-i="dev"></div>
+        <div class="hold" id="dbtns"></div>
+        <div class="line2"><button type="button" class="ghost" id="dnew" data-i="new"></button><button type="button" class="ghost" id="dedit"></button><button type="button" class="ghost" id="ddel" hidden></button></div>
+        <div class="devf" id="devf">
+      <div class="row wide"><label for="dnm" data-i="name"></label><input class="txt" id="dnm" maxlength="40" data-ia="dev_name" aria-label=""></div>
+      <div class="row"><label for="b" data-i="bar"></label><div class="in sm"><input id="b" inputmode="decimal"><i>mm</i></div></div>
+      <div class="row"><label for="tx"><span data-i="tx"></span><span data-i="tx_hint"></span></label><div class="in sm"><input id="tx" inputmode="decimal"><i>mm</i></div></div>
+      <div class="row"><label for="ty"><span data-i="ty"></span><span data-i="ty_hint"></span></label><div class="in sm"><input id="ty" inputmode="decimal"><i>mm</i></div></div>
+      <div class="row"><label for="fx"><span data-i="fx"></span><span data-i="fx_hint"></span></label><div class="in sm"><input id="fx" inputmode="decimal"><i>mm</i></div></div>
+      <div class="row"><label for="fy"><span data-i="fy"></span><span data-i="fy_hint"></span></label><div class="in sm"><input id="fy" inputmode="decimal"><i>mm</i></div></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="lab" data-i="more"></span><b data-i="more_sum"></b></summary>
+    <div class="set">
+      <div class="inv"><div class="in sm"><input id="m" inputmode="decimal" data-ip="m_ph" placeholder=""><i>mm</i></div><div><div class="hint" data-i="m_hint"></div><output id="mo">–</output></div></div>
+      <p class="note" id="sens" style="margin:0"></p>
+      <h3 data-i="setup_h"></h3>
+      <ol class="how" id="g_setup"></ol>
+      <h3 data-i="tools_h"></h3>
+      <div class="tools" id="g_tools"></div>
+      <p class="note" style="margin:0" data-i="tools_note"></p>
+      <h3 data-i="tips_h"></h3>
+      <ul class="how" id="g_tips"></ul>
+      <h3 data-i="calc_h"></h3>
+      <div class="formula">L′ = L − r + Δl &nbsp;&nbsp; h = r + Δq<br>d = √( (L′·cos α + h·sin α)² + (R + L′·sin α − h·cos α)² )<br>A = d − R + r &nbsp;&nbsp;(Radial)<br>T = √(d² − x<sub>P</sub>²) + r − y<sub>P</sub> &nbsp;&nbsp;(Topbar)<br>F = √(d² − y<sub>F</sub>²) + r − x<sub>F</sub> &nbsp;&nbsp;(Frontbar)</div>
+      <p class="note" style="margin:0" id="g_calc"></p>
+    </div>
+  </details>
+  <div class="status" id="status"></div>
+  <div class="langrow"><label for="lang" id="langlab"></label><select id="lang"></select></div>
+  <footer class="foot"><a href="https://github.com/fnfid/sharpening-angle-calculator/releases/latest" data-i="ft_apk">Android app (APK)</a> · <a href="https://github.com/fnfid/sharpening-angle-calculator" data-i="ft_src">Source code on GitHub</a> · <a id="ft_calc" href="calculation.en.html" data-i="ft_calc">How the calculation works</a><p data-i="ft_tm">Not affiliated with Tormek AB. Tormek is a trademark of Tormek AB.</p></footer>
+</div>
+</form>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Sprachen / Languages – Topbar, Radial, Frontbar bleiben überall gleich */
+const LANGS=[['de','Deutsch'],['en','English'],['fr','Français'],['es','Español'],['it','Italiano'],['pt','Português'],['nl','Nederlands'],['pl','Polski'],['ja','日本語'],['zh','中文']];
+const I18N={
+de:{loc:`de-DE`,
+invalid_bar:`Für dieses Gerät fehlt noch der Bar-Ø (Einstellungen → Gerät).`,
+dev:`Gerät`,dev_new:`Gerät {n}`,dev_name:`Name des Geräts`,
+mode_aria:`Messart`,svg_aria:`Maßzeichnung Schleifscheibe, Bar und Schleifstück`,
+lab_rad:`Abstand Scheibe → Oberseite Bar`,lab_top:`Topbar: Messpunkt → Oberkante Bar`,lab_front:`Frontbar: Messpunkt → rechte Außenkante Bar`,
+len:`Länge Schleifstück L`,shorter:`1 mm kürzer`,longer:`1 mm länger`,
+angle:`Schleifwinkel`,angle_free:`Winkel frei eingeben`,deg_aria:`{v} Grad`,
+holder:`Halter · Versatz quer`,edit:`Bearbeiten`,done:`Fertig`,h_free:`Versatz quer frei eingeben`,h_name_aria:`Name des Halters`,h_val_aria:`Versatz in mm`,h_del_aria:`Halter löschen`,h_add:`+ Halter hinzufügen`,h_hint:`Versatz = Höhe der Schneide über der Fläche, mit der der Halter auf der Bar liegt.`,h_new:`Halter {n}`,
+stone:`Stein`,settings:`Einstellungen`,settings_sum:`Steine, Gerät, Lieblingswinkel`,sel_aria:`Schleifstein wählen`,new:`+ Neu`,del:`Löschen`,del_confirm:`Wirklich?`,name:`Name`,noname:`Ohne Name`,
+D:`Scheiben-Ø D`,D_hint:`nach Abrichten neu messen`,bar:`Bar-Ø`,favs:`Lieblingswinkel (für alle Steine)`,fav_aria:`Lieblingswinkel {n}`,
+dl:`Extra-Versatz längs`,dl_hint:`nur falls L nicht ab Innenkante Haken gemessen wird`,
+tx:`Topbar: Punkt seitlich`,tx_hint:`Messpunkt rechts von der Scheibenmitte, senkrecht unter der Bar`,ty:`Topbar: Punkt Höhe`,ty_hint:`Messpunkt über der Scheibenmitte`,
+fx:`Frontbar: Punkt seitlich`,fx_hint:`Messpunkt rechts von der Scheibenmitte`,fy:`Frontbar: Punkt Höhe`,fy_hint:`Messpunkt über der Scheibenmitte, Bar waagerecht rechts davon`,
+more:`Mehr`,more_sum:`Einstellhilfe, Richtwerte, Tipps, Formel`,m_ph:`z. B. 90`,m_hint:`Gemessener Abstand ergibt`,out_of_range:`außer Bereich`,
+sens:`Bei diesen Werten: 1° mehr Winkel ≈ {a} mm. 1 mm weniger Scheiben-Ø ≈ {w} mm.`,invalid:`Bitte gültige Werte eingeben (Winkel 0–89°).`,
+st_local:`Werte werden auf diesem Gerät gespeichert.`,st_load:`Lade gespeicherte Steine …`,st_slow:`Konto-Speicher noch nicht erreichbar – Werte bleiben auf diesem Gerät gesichert.`,st_ok:`Automatisch gespeichert – auch auf deinen anderen Geräten.`,st_err:`Speichern im Konto gerade nicht möglich – auf diesem Gerät gesichert.`,
+detail:`Detail Haken`,stone_new:`Stein {n}`,lang:`Sprache`,
+def_normal:`Normal`,def_japan:`Japan`,def_strop:`Abziehleder`,def_knife:`Messerhalter`,def_direct:`Direkt`,
+setup_h:`So stellst du richtig ein`,
+setup:[`<b>Stein wählen.</b> Den Durchmesser nach jedem Abrichten neu messen und unter Einstellungen eintragen.`,
+`<b>Versatz quer (Δq) messen.</b> Den Halter mit eingespanntem Stück so an eine ebene Tischkante legen, wie er auf der Bar liegt: Auflagefläche unten, Haken hängt über die Kante. Die Höhe der Schneide über dem Tisch ist Δq. Einmal je Halter und Werkzeugart messen und als Halter speichern.`,
+`<b>Länge L messen:</b> von der Innenkante des Hakens bis zur Schneide, parallel zum Halter. Bei Messern an der Stelle, die gerade am Stein liegt. Am Bauch und an der Spitze ändert sich L und damit etwas der Winkel.`,
+`<b>Winkel wählen</b> (Richtwerte unten). α wird immer gegen die Auflagefläche des Halters gerechnet, pro Seite.`,
+`<b>Bar einstellen:</b> Bei <b>Radial</b> den Abstand von der Scheibe bis zur Oberseite der Bar messen, auf der Linie zur Scheibenmitte, z. B. mit Messschieber oder Distanzklotz. Bei <b>Topbar</b> senkrecht vom Messpunkt bis zur Oberkante der Bar, bei <b>Frontbar</b> waagerecht vom Messpunkt bis zur rechten Außenkante der Bar. 0,5 mm Fehler sind etwa 0,4°. Bar-Ø und Messpunkte trägst du einmal unter Einstellungen → Gerät für deine Maschine ein.`,
+`<b>Mit Filzstift prüfen:</b> Fase anmalen, Stück auflegen, Scheibe von Hand ein Stück drehen. Farbe überall gleich weg: passt. Nur vorn an der Schneide weg: zu steil, Abstand verkleinern. Nur hinten an der Fasenkante weg: zu flach, Abstand vergrößern. Mit der Gegenprobe oben bekommst du den Winkel einer vorhandenen Fase.`],
+tools_h:`Richtwerte nach Werkzeug`,
+tools:[[`Küchenmesser, europäisch`,`15–20°`,`Schneide liegt etwa mittig in der Klinge: Δq ≈ Halterdicke + halbe Klingendicke an der Fase, besser messen. Beide Seiten gleich oft schleifen, Messer im Halter wenden.`],
+[`Japanische Messer`,`10–15°`,`Hartes, dünnes Material: flacher Winkel, wenig Druck. Einseitige Messer (Kataba) nur auf der Vorderseite schleifen, die hohle Rückseite nur flach abziehen.`],
+[`Taschen-, Jagd-, Outdoormesser`,`20–25°`,`Robuster Winkel für Holz, Karton, Seil. Δq wie beim Küchenmesser.`],
+[`Schnitzmesser`,`10–15°`,`Sehr flach für saubere Schnitte in Weichholz. Oft einseitig: Fase zur Scheibe.`],
+[`Stechbeitel, Hobeleisen`,`25° (+5°)`,`Flache Rückseite (Spiegel) nach oben, Fase zur Scheibe. Die Schneide liegt auf der Oberseite: Δq = Halterdicke + volle Dicke des Eisens. Für Hartholz eine Mikrofase mit 30° anlegen, für Hirnholz bis 35°. Den Spiegel nie am Stein schleifen.`],
+[`Drechselröhren, Hohleisen`,`30–45°`,`Beim Schleifen gleichmäßig um die Längsachse rollen. Δq an der Mitte der Schneide messen.`],
+[`Beil, Axt`,`25–30°`,`Schwer und kurz: L genau messen, eher langsam schleifen, damit nichts heiß wird.`],
+[`Scheren`,`45–60°`,`Haushaltsscheren etwa 60°, feinere Scheren um 45°. Nur die schmale Fase schleifen, die Innenseite (liegt oben) nie. Δq = Halterdicke + Blattdicke. Friseurscheren lieber zum Fachbetrieb.`],
+[`Abziehleder`,`wie Schliff +1–2°`,`Stein „Abziehleder“ wählen, gleichen Halter und gleiches L wie beim Schleifen. Die Scheibe muss von der Schneide weg laufen, sonst schneidet die Klinge ins Leder.`]],
+tools_note:`Übliche Richtwerte pro Seite. Wenn der Hersteller eines Werkzeugs einen Winkel angibt, gilt der.`,
+tips_h:`Gut zu wissen beim Schleifen`,
+tips:[`<b>Grat als Zeichen:</b> So lange schleifen, bis sich auf der Gegenseite über die ganze Schneide ein feiner Grat bildet. Mit dem Fingernagel quer von der Klinge weg fühlbar. Erst dann die Seite wechseln.`,
+`<b>Reihenfolge der Steine:</b> „Normal“ (grob) nur zum Anlegen der Fase und für Scharten. „Japan“ (fein) für die eigentliche Schärfe. Zum Schluss das Abziehleder, es nimmt den Grat ab und poliert. Beim Wechsel Halter, L und Winkel gleich lassen, nur der Stein ändert sich.`,
+`<b>Beide Seiten gleich:</b> Bei zweiseitigen Klingen gleich viele Züge pro Seite, sonst wandert die Schneide aus der Mitte.`,
+`<b>Wenig Druck, ganze Breite:</b> Leicht andrücken und das Stück gleichmäßig über die volle Steinbreite führen. So nutzt sich der Stein eben ab und muss seltener abgerichtet werden.`,
+`<b>Hitze vermeiden:</b> Auf trockenen Steinen wird die Schneide schnell heiß. Blaue oder gelbe Anlauffarben heißen, dass der Stahl dort weich geworden ist. Öfter absetzen und kühlen. Auf dem Nassstein ist das kein Problem.`,
+`<b>Drehrichtung:</b> Läuft der Stein auf die Schneide zu, schleift er schneller und gibt einen kräftigen Grat. Läuft er von der Schneide weg, wird es feiner. Leder immer von der Schneide weg.`,
+`<b>Hohlschliff ist normal:</b> Ein runder Stein schleift die Fase leicht hohl. Je kleiner der Ø, desto stärker. Die Schneide wird dadurch eher schärfer, und beim Nachschärfen muss weniger Material weg.`,
+`<b>Mikrofase:</b> Für eine haltbarere Schneide nach dem Schliff noch ein paar Züge mit 2–5° mehr. Beim Nachschärfen reicht dann oft nur diese schmale Fase.`,
+`<b>Schärfe prüfen:</b> Schneide von vorn gegen das Licht halten. Stumpfe Stellen glänzen als helle Punkte oder Linie, eine scharfe Schneide ist unsichtbar. Oder ein Blatt Papier frei hängend schneiden.`,
+`<b>Nicht für den Stein:</b> Wellenschliff, Sägezähne und Keramikklingen gehören nicht auf diesen Schleifer.`],
+calc_h:`So wird gerechnet`,
+calc_note:`R = D/2, r = Bar-Radius, d = Scheibenmitte ↔ Bar-Mitte. Der Halter liegt mit seiner Unterseite oben auf der Bar und greift mit dem rechtwinkligen Haken dahinter (zwei Berührpunkte). Dadurch liegt die Bar-Mitte r unter der Bezugsfläche (h) und r vor der Hakeninnenkante (L′). L wird von der Innenkante des Hakens bis zur Schneide gemessen. α ist der Winkel zwischen Bezugsfläche und Scheibentangente. Δq ist der Versatz quer: Höhe der Schneide über der Auflagefläche auf der Bar; Δl ist ein Extra-Versatz längs, normalerweise 0. Radial: A wird auf der Linie zur Scheibenmitte von der Scheibe bis zur Oberseite der Bar gemessen. Topbar: Die Bar steht senkrecht über dem Messpunkt P (x<sub>P</sub> rechts, y<sub>P</sub> über der Scheibenmitte, Vorgabe 50 und 20 mm); T ist der senkrechte Abstand bis zur Oberkante der Bar. Frontbar: Die Bar liegt waagerecht rechts vom Messpunkt F (Vorgabe 65 mm rechts, 30 mm hoch); F wird waagerecht bis zur rechten Außenkante der Bar gemessen. Der Winkel hängt nur von d ab, deshalb führen alle Messarten zum gleichen Schliff.`},
+
+en:{loc:`en-GB`,
+invalid_bar:`This machine still needs a bar Ø (Settings → Machine).`,
+dev:`Machine`,dev_new:`Machine {n}`,dev_name:`Machine name`,
+mode_aria:`Measuring method`,svg_aria:`Dimensioned drawing of wheel, bar and workpiece`,
+lab_rad:`Distance wheel → top of bar`,lab_top:`Topbar: reference point → top edge of bar`,lab_front:`Frontbar: reference point → right outer edge of bar`,
+len:`Workpiece length L`,shorter:`1 mm shorter`,longer:`1 mm longer`,
+angle:`Grinding angle`,angle_free:`Enter angle`,deg_aria:`{v} degrees`,
+holder:`Holder · transverse offset`,edit:`Edit`,done:`Done`,h_free:`Enter offset`,h_name_aria:`Holder name`,h_val_aria:`Offset in mm`,h_del_aria:`Delete holder`,h_add:`+ Add holder`,h_hint:`Offset = height of the cutting edge above the face with which the holder rests on the bar.`,h_new:`Holder {n}`,
+stone:`Wheel`,settings:`Settings`,settings_sum:`Wheels, machine, favourite angles`,sel_aria:`Choose wheel`,new:`+ New`,del:`Delete`,del_confirm:`Sure?`,name:`Name`,noname:`Unnamed`,
+D:`Wheel Ø D`,D_hint:`measure again after dressing`,bar:`Bar Ø`,favs:`Favourite angles (all wheels)`,fav_aria:`Favourite angle {n}`,
+dl:`Extra longitudinal offset`,dl_hint:`only if L is not measured from the inside of the hook`,
+tx:`Topbar: point sideways`,tx_hint:`reference point right of the wheel centre, vertically below the bar`,ty:`Topbar: point height`,ty_hint:`reference point above the wheel centre`,
+fx:`Frontbar: point sideways`,fx_hint:`reference point right of the wheel centre`,fy:`Frontbar: point height`,fy_hint:`reference point above the wheel centre, bar horizontally to its right`,
+more:`More`,more_sum:`Setup guide, typical angles, tips, formula`,m_ph:`e.g. 90`,m_hint:`Measured distance gives`,out_of_range:`out of range`,
+sens:`With these values: 1° more angle ≈ {a} mm. 1 mm smaller wheel Ø ≈ {w} mm.`,invalid:`Please enter valid values (angle 0–89°).`,
+st_local:`Values are saved on this device.`,st_load:`Loading saved wheels …`,st_slow:`Account storage not reachable yet – values stay saved on this device.`,st_ok:`Saved automatically – also on your other devices.`,st_err:`Saving to your account is not possible right now – saved on this device.`,
+detail:`Hook detail`,stone_new:`Wheel {n}`,lang:`Language`,
+def_normal:`Normal`,def_japan:`Japan`,def_strop:`Leather strop`,def_knife:`Knife holder`,def_direct:`Direct`,
+setup_h:`How to set up`,
+setup:[`<b>Choose the wheel.</b> Measure the diameter after every dressing and enter it under Settings.`,
+`<b>Measure the transverse offset (Δq).</b> Lay the holder with the clamped workpiece on a flat table edge the way it sits on the bar: resting face down, hook hanging over the edge. The height of the cutting edge above the table is Δq. Measure once per holder and tool type and save it as a holder.`,
+`<b>Measure length L:</b> from the inside edge of the hook to the cutting edge, parallel to the holder. For knives, at the spot that is on the wheel. Towards the belly and tip, L changes and with it the angle a little.`,
+`<b>Choose the angle</b> (typical values below). α is always taken against the holder's resting face, per side.`,
+`<b>Set the bar:</b> With <b>Radial</b>, measure from the wheel to the top of the bar along the line to the wheel centre, e.g. with a caliper or spacer block. With <b>Topbar</b>, vertically from the reference point to the top edge of the bar; with <b>Frontbar</b>, horizontally from the reference point to the right outer edge of the bar. A 0.5 mm error is about 0.4°. Enter bar Ø and reference points once for your grinder under Settings → Machine.`,
+`<b>Check with a marker:</b> Colour the bevel, place the workpiece, turn the wheel a little by hand. Colour removed evenly: correct. Removed only at the edge: too steep, reduce the distance. Removed only at the back of the bevel: too flat, increase the distance. The reverse check above gives you the angle of an existing bevel.`],
+tools_h:`Typical angles by tool`,
+tools:[[`Kitchen knives, European`,`15–20°`,`The edge sits roughly in the middle of the blade: Δq ≈ holder thickness + half the blade thickness at the bevel; better measure it. Grind both sides equally often, turn the knife in the holder.`],
+[`Japanese knives`,`10–15°`,`Hard, thin steel: flat angle, little pressure. Grind single-bevel knives (kataba) on the front only; just lap the hollow back flat.`],
+[`Pocket, hunting, outdoor knives`,`20–25°`,`Robust angle for wood, cardboard, rope. Δq as for kitchen knives.`],
+[`Carving knives`,`10–15°`,`Very flat for clean cuts in softwood. Often single bevel: bevel towards the wheel.`],
+[`Chisels, plane irons`,`25° (+5°)`,`Flat back up, bevel towards the wheel. The edge lies on the top face: Δq = holder thickness + full thickness of the iron. For hardwood add a 30° micro-bevel, for end grain up to 35°. Never grind the flat back on the wheel.`],
+[`Turning gouges`,`30–45°`,`Roll evenly around the long axis while grinding. Measure Δq at the middle of the edge.`],
+[`Hatchets, axes`,`25–30°`,`Heavy and short: measure L carefully and grind slowly so nothing gets hot.`],
+[`Scissors`,`45–60°`,`Household scissors about 60°, finer scissors around 45°. Grind only the narrow bevel, never the inner face (facing up). Δq = holder thickness + blade thickness. Take hairdressing scissors to a specialist.`],
+[`Leather strop`,`as ground +1–2°`,`Choose the strop wheel, same holder and same L as for grinding. The wheel must run away from the edge, otherwise the blade cuts into the leather.`]],
+tools_note:`Common values per side. If the tool maker specifies an angle, use that.`,
+tips_h:`Good to know when grinding`,
+tips:[`<b>The burr is the sign:</b> Grind until a fine burr forms along the whole edge on the opposite side. You can feel it with a fingernail drawn off the blade. Only then switch sides.`,
+`<b>Order of wheels:</b> Coarse wheel only to set the bevel and remove nicks. Fine wheel for the actual sharpness. Finish on the leather strop; it removes the burr and polishes. When switching, keep holder, L and angle; only the wheel changes.`,
+`<b>Both sides equal:</b> On double-bevel blades use the same number of passes per side, otherwise the edge drifts off centre.`,
+`<b>Light pressure, full width:</b> Press lightly and move the workpiece evenly across the whole width of the wheel. The wheel then wears evenly and needs dressing less often.`,
+`<b>Avoid heat:</b> On dry wheels the edge heats up quickly. Blue or yellow temper colours mean the steel has gone soft there. Pause and cool often. On a wet grinder this is no problem.`,
+`<b>Direction of rotation:</b> Running into the edge, the wheel grinds faster and raises a strong burr. Running away from the edge, it is finer. Leather always away from the edge.`,
+`<b>Hollow grind is normal:</b> A round wheel grinds the bevel slightly hollow, more so with a smaller Ø. The edge tends to get sharper, and less material has to go when resharpening.`,
+`<b>Micro-bevel:</b> For a more durable edge, finish with a few passes at 2–5° more. When resharpening, this narrow bevel is often all you need.`,
+`<b>Check sharpness:</b> Hold the edge facing a light. Dull spots shine as bright dots or a line; a sharp edge is invisible. Or slice a sheet of hanging paper.`,
+`<b>Not for the wheel:</b> Serrated edges, saw teeth and ceramic blades do not belong on this grinder.`],
+calc_h:`How it is calculated`,
+calc_note:`R = D/2, r = bar radius, d = wheel centre ↔ bar centre. The holder rests with its underside on top of the bar and hooks behind it with the right-angled hook (two contact points). So the bar centre sits r below the reference face (h) and r in front of the inside of the hook (L′). L is measured from the inside edge of the hook to the cutting edge. α is the angle between reference face and wheel tangent. Δq is the transverse offset: height of the cutting edge above the resting face on the bar; Δl is an extra longitudinal offset, normally 0. Radial: A is measured along the line to the wheel centre, from the wheel to the top of the bar. Topbar: the bar sits vertically above reference point P (x<sub>P</sub> right of, y<sub>P</sub> above the wheel centre, default 50 and 20 mm); T is the vertical distance to the top edge of the bar. Frontbar: the bar sits horizontally to the right of reference point F (default 65 mm right, 30 mm up); F is measured horizontally to the right outer edge of the bar. The angle depends only on d, so all methods give the same grind.`},
+
+fr:{loc:`fr-FR`,
+invalid_bar:`Il manque encore le Ø de la barre pour cette machine (Réglages → Machine).`,
+dev:`Machine`,dev_new:`Machine {n}`,dev_name:`Nom de la machine`,
+mode_aria:`Méthode de mesure`,svg_aria:`Dessin coté de la meule, de la barre et de la pièce`,
+lab_rad:`Distance meule → dessus de la barre`,lab_top:`Topbar : point de mesure → bord supérieur de la barre`,lab_front:`Frontbar : point de mesure → bord extérieur droit de la barre`,
+len:`Longueur de la pièce L`,shorter:`1 mm de moins`,longer:`1 mm de plus`,
+angle:`Angle d’affûtage`,angle_free:`Saisir l’angle`,deg_aria:`{v} degrés`,
+holder:`Support · décalage transversal`,edit:`Modifier`,done:`Terminé`,h_free:`Saisir le décalage`,h_name_aria:`Nom du support`,h_val_aria:`Décalage en mm`,h_del_aria:`Supprimer le support`,h_add:`+ Ajouter un support`,h_hint:`Décalage = hauteur du tranchant au-dessus de la face par laquelle le support repose sur la barre.`,h_new:`Support {n}`,
+stone:`Meule`,settings:`Réglages`,settings_sum:`Meules, machine, angles favoris`,sel_aria:`Choisir la meule`,new:`+ Nouvelle`,del:`Supprimer`,del_confirm:`Sûr ?`,name:`Nom`,noname:`Sans nom`,
+D:`Ø de la meule D`,D_hint:`remesurer après le dressage`,bar:`Ø de la barre`,favs:`Angles favoris (toutes les meules)`,fav_aria:`Angle favori {n}`,
+dl:`Décalage longitudinal supplémentaire`,dl_hint:`seulement si L n’est pas mesurée depuis l’intérieur du crochet`,
+tx:`Topbar : point latéral`,tx_hint:`point de mesure à droite du centre de la meule, à la verticale sous la barre`,ty:`Topbar : hauteur du point`,ty_hint:`point de mesure au-dessus du centre de la meule`,
+fx:`Frontbar : point latéral`,fx_hint:`point de mesure à droite du centre de la meule`,fy:`Frontbar : hauteur du point`,fy_hint:`point de mesure au-dessus du centre de la meule, barre horizontalement à sa droite`,
+more:`Plus`,more_sum:`Guide de réglage, valeurs indicatives, conseils, formule`,m_ph:`ex. 90`,m_hint:`La distance mesurée donne`,out_of_range:`hors plage`,
+sens:`Avec ces valeurs : 1° de plus ≈ {a} mm. 1 mm de Ø de meule en moins ≈ {w} mm.`,invalid:`Veuillez saisir des valeurs valides (angle 0–89°).`,
+st_local:`Les valeurs sont enregistrées sur cet appareil.`,st_load:`Chargement des meules enregistrées …`,st_slow:`Stockage du compte pas encore joignable – les valeurs restent enregistrées sur cet appareil.`,st_ok:`Enregistré automatiquement – aussi sur vos autres appareils.`,st_err:`Enregistrement dans le compte impossible pour le moment – enregistré sur cet appareil.`,
+detail:`Détail du crochet`,stone_new:`Meule {n}`,lang:`Langue`,
+def_normal:`Normale`,def_japan:`Japonaise`,def_strop:`Cuir à affiler`,def_knife:`Support couteau`,def_direct:`Direct`,
+setup_h:`Bien régler`,
+setup:[`<b>Choisir la meule.</b> Remesurer le diamètre après chaque dressage et le saisir dans Réglages.`,
+`<b>Mesurer le décalage transversal (Δq).</b> Poser le support avec la pièce serrée sur le bord d’une table plane comme il repose sur la barre : face d’appui en bas, crochet dépassant du bord. La hauteur du tranchant au-dessus de la table est Δq. Mesurer une fois par support et type d’outil, puis l’enregistrer comme support.`,
+`<b>Mesurer la longueur L :</b> de l’intérieur du crochet jusqu’au tranchant, parallèlement au support. Pour un couteau, à l’endroit qui touche la meule. Vers le ventre et la pointe, L change, et donc un peu l’angle.`,
+`<b>Choisir l’angle</b> (valeurs indicatives ci-dessous). α est toujours compté par rapport à la face d’appui du support, par côté.`,
+`<b>Régler la barre :</b> en <b>Radial</b>, mesurer de la meule jusqu’au dessus de la barre, sur la ligne vers le centre de la meule, p. ex. au pied à coulisse ou avec une cale. En <b>Topbar</b>, verticalement du point de mesure au bord supérieur de la barre ; en <b>Frontbar</b>, horizontalement du point de mesure au bord extérieur droit de la barre. 0,5 mm d’erreur font environ 0,4°. Le Ø de la barre et les points de mesure se saisissent une fois pour votre machine dans Réglages → Machine.`,
+`<b>Contrôler au feutre :</b> colorier le biseau, poser la pièce, tourner la meule un peu à la main. Couleur enlevée partout : c’est bon. Seulement au tranchant : trop raide, réduire la distance. Seulement à l’arrière du biseau : trop plat, augmenter la distance. La contre-vérification ci-dessus donne l’angle d’un biseau existant.`],
+tools_h:`Valeurs indicatives par outil`,
+tools:[[`Couteaux de cuisine européens`,`15–20°`,`Le tranchant est à peu près au milieu de la lame : Δq ≈ épaisseur du support + demi-épaisseur de lame au biseau ; mieux vaut mesurer. Affûter les deux côtés autant, retourner le couteau dans le support.`],
+[`Couteaux japonais`,`10–15°`,`Acier dur et fin : angle faible, peu de pression. Couteaux à biseau unique (kataba) : affûter seulement la face avant, simplement planer le dos creux.`],
+[`Couteaux de poche, de chasse, d’extérieur`,`20–25°`,`Angle robuste pour bois, carton, corde. Δq comme pour les couteaux de cuisine.`],
+[`Couteaux à sculpter`,`10–15°`,`Très plat pour des coupes nettes dans le bois tendre. Souvent biseau unique : biseau vers la meule.`],
+[`Ciseaux à bois, fers de rabot`,`25° (+5°)`,`Dos plat vers le haut, biseau vers la meule. Le tranchant est sur la face supérieure : Δq = épaisseur du support + épaisseur totale du fer. Pour bois dur, micro-biseau à 30°, pour bois de bout jusqu’à 35°. Ne jamais affûter le dos sur la meule.`],
+[`Gouges de tournage`,`30–45°`,`Rouler régulièrement autour de l’axe pendant l’affûtage. Mesurer Δq au milieu du tranchant.`],
+[`Hachettes, haches`,`25–30°`,`Lourd et court : mesurer L avec soin et affûter lentement pour ne rien chauffer.`],
+[`Ciseaux`,`45–60°`,`Ciseaux ménagers environ 60°, ciseaux plus fins vers 45°. Affûter seulement le biseau étroit, jamais la face intérieure (vers le haut). Δq = épaisseur du support + épaisseur de lame. Confier les ciseaux de coiffeur à un spécialiste.`],
+[`Cuir à affiler`,`comme l’affûtage +1–2°`,`Choisir la meule cuir, même support et même L que pour l’affûtage. La meule doit tourner en s’éloignant du tranchant, sinon la lame coupe le cuir.`]],
+tools_note:`Valeurs courantes par côté. Si le fabricant indique un angle, c’est lui qui prime.`,
+tips_h:`Bon à savoir`,
+tips:[`<b>Le morfil comme signal :</b> affûter jusqu’à ce qu’un fin morfil se forme sur toute la longueur du côté opposé. On le sent avec l’ongle en l’éloignant de la lame. Seulement alors changer de côté.`,
+`<b>Ordre des meules :</b> meule grossière seulement pour former le biseau et enlever les ébréchures. Meule fine pour le vrai tranchant. Finir au cuir, qui enlève le morfil et polit. En changeant, garder support, L et angle ; seule la meule change.`,
+`<b>Les deux côtés pareils :</b> sur les lames à double biseau, autant de passes de chaque côté, sinon le tranchant se décentre.`,
+`<b>Peu de pression, toute la largeur :</b> appuyer légèrement et déplacer la pièce régulièrement sur toute la largeur de la meule. Elle s’use alors uniformément et doit être dressée moins souvent.`,
+`<b>Éviter la chaleur :</b> sur meule sèche, le tranchant chauffe vite. Des couleurs de revenu bleues ou jaunes signifient que l’acier s’est ramolli. Faire des pauses et refroidir souvent. Sur une meule à eau, aucun problème.`,
+`<b>Sens de rotation :</b> meule tournant vers le tranchant : affûtage plus rapide, morfil marqué. S’éloignant du tranchant : plus fin. Le cuir toujours en s’éloignant du tranchant.`,
+`<b>L’affûtage concave est normal :</b> une meule ronde creuse légèrement le biseau, d’autant plus que le Ø est petit. Le tranchant devient plutôt plus fin, et il faut enlever moins de matière au réaffûtage.`,
+`<b>Micro-biseau :</b> pour un tranchant plus durable, quelques passes à 2–5° de plus après l’affûtage. Au réaffûtage, ce biseau étroit suffit souvent.`,
+`<b>Vérifier le tranchant :</b> tenir le tranchant face à la lumière. Les zones émoussées brillent en points ou en ligne ; un tranchant affûté est invisible. Ou couper une feuille de papier suspendue.`,
+`<b>Pas pour la meule :</b> lames crantées, dents de scie et lames céramique n’ont rien à faire sur cet affûteur.`],
+calc_h:`Le calcul`,
+calc_note:`R = D/2, r = rayon de la barre, d = centre de la meule ↔ centre de la barre. Le support repose par sa face inférieure sur la barre et s’accroche derrière avec le crochet à angle droit (deux points de contact). Le centre de la barre se trouve donc r sous la face de référence (h) et r devant l’intérieur du crochet (L′). L se mesure de l’intérieur du crochet au tranchant. α est l’angle entre la face de référence et la tangente de la meule. Δq est le décalage transversal : hauteur du tranchant au-dessus de la face d’appui sur la barre ; Δl est un décalage longitudinal supplémentaire, normalement 0. Radial : A se mesure sur la ligne vers le centre de la meule, de la meule au dessus de la barre. Topbar : la barre est à la verticale du point de mesure P (x<sub>P</sub> à droite, y<sub>P</sub> au-dessus du centre, par défaut 50 et 20 mm) ; T est la distance verticale jusqu’au bord supérieur de la barre. Frontbar : la barre est horizontalement à droite du point F (par défaut 65 mm à droite, 30 mm en haut) ; F se mesure horizontalement jusqu’au bord extérieur droit de la barre. L’angle ne dépend que de d ; toutes les méthodes donnent donc le même affûtage.`},
+
+es:{loc:`es-ES`,
+invalid_bar:`A esta máquina aún le falta el Ø de la barra (Ajustes → Máquina).`,
+dev:`Máquina`,dev_new:`Máquina {n}`,dev_name:`Nombre de la máquina`,
+mode_aria:`Método de medición`,svg_aria:`Dibujo acotado de muela, barra y pieza`,
+lab_rad:`Distancia muela → parte superior de la barra`,lab_top:`Topbar: punto de medición → borde superior de la barra`,lab_front:`Frontbar: punto de medición → borde exterior derecho de la barra`,
+len:`Longitud de la pieza L`,shorter:`1 mm menos`,longer:`1 mm más`,
+angle:`Ángulo de afilado`,angle_free:`Introducir ángulo`,deg_aria:`{v} grados`,
+holder:`Soporte · desplazamiento transversal`,edit:`Editar`,done:`Listo`,h_free:`Introducir desplazamiento`,h_name_aria:`Nombre del soporte`,h_val_aria:`Desplazamiento en mm`,h_del_aria:`Eliminar soporte`,h_add:`+ Añadir soporte`,h_hint:`Desplazamiento = altura del filo sobre la cara con la que el soporte se apoya en la barra.`,h_new:`Soporte {n}`,
+stone:`Muela`,settings:`Ajustes`,settings_sum:`Muelas, máquina, ángulos favoritos`,sel_aria:`Elegir muela`,new:`+ Nueva`,del:`Eliminar`,del_confirm:`¿Seguro?`,name:`Nombre`,noname:`Sin nombre`,
+D:`Ø de la muela D`,D_hint:`volver a medir tras rectificar`,bar:`Ø de la barra`,favs:`Ángulos favoritos (todas las muelas)`,fav_aria:`Ángulo favorito {n}`,
+dl:`Desplazamiento longitudinal extra`,dl_hint:`solo si L no se mide desde el interior del gancho`,
+tx:`Topbar: punto lateral`,tx_hint:`punto de medición a la derecha del centro de la muela, en vertical bajo la barra`,ty:`Topbar: altura del punto`,ty_hint:`punto de medición sobre el centro de la muela`,
+fx:`Frontbar: punto lateral`,fx_hint:`punto de medición a la derecha del centro de la muela`,fy:`Frontbar: altura del punto`,fy_hint:`punto de medición sobre el centro de la muela, barra en horizontal a su derecha`,
+more:`Más`,more_sum:`Guía de ajuste, valores orientativos, consejos, fórmula`,m_ph:`p. ej. 90`,m_hint:`La distancia medida da`,out_of_range:`fuera de rango`,
+sens:`Con estos valores: 1° más ≈ {a} mm. 1 mm menos de Ø de muela ≈ {w} mm.`,invalid:`Introduce valores válidos (ángulo 0–89°).`,
+st_local:`Los valores se guardan en este dispositivo.`,st_load:`Cargando muelas guardadas …`,st_slow:`El almacenamiento de la cuenta aún no responde – los valores siguen guardados en este dispositivo.`,st_ok:`Guardado automáticamente – también en tus otros dispositivos.`,st_err:`Ahora no se puede guardar en la cuenta – guardado en este dispositivo.`,
+detail:`Detalle del gancho`,stone_new:`Muela {n}`,lang:`Idioma`,
+def_normal:`Normal`,def_japan:`Japonesa`,def_strop:`Cuero de asentar`,def_knife:`Soporte cuchillo`,def_direct:`Directo`,
+setup_h:`Cómo ajustar correctamente`,
+setup:[`<b>Elegir la muela.</b> Volver a medir el diámetro tras cada rectificado e introducirlo en Ajustes.`,
+`<b>Medir el desplazamiento transversal (Δq).</b> Colocar el soporte con la pieza sujeta en el borde de una mesa plana tal como se apoya en la barra: cara de apoyo abajo, gancho colgando del borde. La altura del filo sobre la mesa es Δq. Medir una vez por soporte y tipo de herramienta y guardarlo como soporte.`,
+`<b>Medir la longitud L:</b> desde el interior del gancho hasta el filo, paralela al soporte. En cuchillos, en el punto que toca la muela. Hacia la panza y la punta, L cambia y con ella algo el ángulo.`,
+`<b>Elegir el ángulo</b> (valores orientativos abajo). α se cuenta siempre respecto a la cara de apoyo del soporte, por lado.`,
+`<b>Ajustar la barra:</b> en <b>Radial</b>, medir desde la muela hasta la parte superior de la barra, sobre la línea hacia el centro de la muela, p. ej. con calibre o taco. En <b>Topbar</b>, en vertical desde el punto de medición hasta el borde superior de la barra; en <b>Frontbar</b>, en horizontal desde el punto de medición hasta el borde exterior derecho. 0,5 mm de error son unos 0,4°. El Ø de la barra y los puntos de medición se introducen una vez para tu máquina en Ajustes → Máquina.`,
+`<b>Comprobar con rotulador:</b> pintar el bisel, colocar la pieza, girar la muela un poco a mano. Color quitado por igual: correcto. Solo en el filo: demasiado inclinado, reducir la distancia. Solo en la parte trasera del bisel: demasiado plano, aumentar la distancia. La comprobación inversa de arriba da el ángulo de un bisel existente.`],
+tools_h:`Valores orientativos por herramienta`,
+tools:[[`Cuchillos de cocina europeos`,`15–20°`,`El filo está aproximadamente en el centro de la hoja: Δq ≈ grosor del soporte + medio grosor de hoja en el bisel; mejor medirlo. Afilar ambos lados por igual, girar el cuchillo en el soporte.`],
+[`Cuchillos japoneses`,`10–15°`,`Acero duro y fino: ángulo plano, poca presión. Cuchillos de un solo bisel (kataba): afilar solo la cara delantera; el dorso hueco solo asentarlo plano.`],
+[`Navajas, cuchillos de caza y exterior`,`20–25°`,`Ángulo robusto para madera, cartón, cuerda. Δq como en los cuchillos de cocina.`],
+[`Cuchillos de tallar`,`10–15°`,`Muy plano para cortes limpios en madera blanda. A menudo un solo bisel: bisel hacia la muela.`],
+[`Formones, hierros de cepillo`,`25° (+5°)`,`Dorso plano hacia arriba, bisel hacia la muela. El filo está en la cara superior: Δq = grosor del soporte + grosor total del hierro. Para madera dura, microbisel de 30°; para testa hasta 35°. Nunca afilar el dorso en la muela.`],
+[`Gubias de torno`,`30–45°`,`Girar uniformemente alrededor del eje al afilar. Medir Δq en el centro del filo.`],
+[`Hachuelas, hachas`,`25–30°`,`Pesadas y cortas: medir L con cuidado y afilar despacio para que nada se caliente.`],
+[`Tijeras`,`45–60°`,`Tijeras de casa unos 60°, tijeras más finas unos 45°. Afilar solo el bisel estrecho, nunca la cara interior (hacia arriba). Δq = grosor del soporte + grosor de la hoja. Las tijeras de peluquería, mejor a un especialista.`],
+[`Cuero de asentar`,`como el afilado +1–2°`,`Elegir la muela de cuero, mismo soporte y misma L que al afilar. La muela debe girar alejándose del filo; si no, la hoja corta el cuero.`]],
+tools_note:`Valores habituales por lado. Si el fabricante indica un ángulo, vale ese.`,
+tips_h:`Bueno saber`,
+tips:[`<b>La rebaba como señal:</b> afilar hasta que se forme una rebaba fina a lo largo de todo el filo en el lado opuesto. Se nota con la uña alejándola de la hoja. Solo entonces cambiar de lado.`,
+`<b>Orden de las muelas:</b> muela gruesa solo para formar el bisel y quitar mellas. Muela fina para el filo de verdad. Terminar en el cuero, que quita la rebaba y pule. Al cambiar, mantener soporte, L y ángulo; solo cambia la muela.`,
+`<b>Ambos lados igual:</b> en hojas de doble bisel, el mismo número de pasadas por lado; si no, el filo se descentra.`,
+`<b>Poca presión, todo el ancho:</b> presionar ligeramente y mover la pieza de forma uniforme por todo el ancho de la muela. Así se desgasta pareja y hay que rectificarla menos.`,
+`<b>Evitar el calor:</b> en muelas secas el filo se calienta rápido. Colores de revenido azules o amarillos indican que el acero se ha ablandado. Parar y enfriar a menudo. En una afiladora al agua no hay problema.`,
+`<b>Sentido de giro:</b> si la muela gira hacia el filo, afila más rápido y deja una rebaba fuerte. Si gira alejándose, es más fino. El cuero siempre alejándose del filo.`,
+`<b>El afilado cóncavo es normal:</b> una muela redonda deja el bisel ligeramente cóncavo, más cuanto menor el Ø. El filo tiende a ser más agudo y al reafilar hay que quitar menos material.`,
+`<b>Microbisel:</b> para un filo más duradero, unas pasadas con 2–5° más tras el afilado. Al reafilar, a menudo basta con este bisel estrecho.`,
+`<b>Comprobar el filo:</b> mirar el filo de frente contra la luz. Las zonas romas brillan como puntos o línea; un filo afilado es invisible. O cortar una hoja de papel colgando.`,
+`<b>No para la muela:</b> filos dentados, dientes de sierra y hojas cerámicas no van en esta afiladora.`],
+calc_h:`Cómo se calcula`,
+calc_note:`R = D/2, r = radio de la barra, d = centro de la muela ↔ centro de la barra. El soporte se apoya con su cara inferior sobre la barra y se engancha detrás con el gancho en ángulo recto (dos puntos de contacto). Por eso el centro de la barra queda r por debajo de la cara de referencia (h) y r por delante del interior del gancho (L′). L se mide desde el interior del gancho hasta el filo. α es el ángulo entre la cara de referencia y la tangente de la muela. Δq es el desplazamiento transversal: altura del filo sobre la cara de apoyo en la barra; Δl es un desplazamiento longitudinal extra, normalmente 0. Radial: A se mide sobre la línea hacia el centro, de la muela a la parte superior de la barra. Topbar: la barra está en vertical sobre el punto P (x<sub>P</sub> a la derecha, y<sub>P</sub> sobre el centro, por defecto 50 y 20 mm); T es la distancia vertical hasta el borde superior de la barra. Frontbar: la barra está en horizontal a la derecha del punto F (por defecto 65 mm a la derecha, 30 mm arriba); F se mide en horizontal hasta el borde exterior derecho. El ángulo solo depende de d, por eso todos los métodos dan el mismo afilado.`},
+
+it:{loc:`it-IT`,
+invalid_bar:`Per questa macchina manca ancora il Ø della barra (Impostazioni → Macchina).`,
+dev:`Macchina`,dev_new:`Macchina {n}`,dev_name:`Nome della macchina`,
+mode_aria:`Metodo di misura`,svg_aria:`Disegno quotato di mola, barra e pezzo`,
+lab_rad:`Distanza mola → lato superiore della barra`,lab_top:`Topbar: punto di misura → bordo superiore della barra`,lab_front:`Frontbar: punto di misura → bordo esterno destro della barra`,
+len:`Lunghezza del pezzo L`,shorter:`1 mm in meno`,longer:`1 mm in più`,
+angle:`Angolo di affilatura`,angle_free:`Inserisci angolo`,deg_aria:`{v} gradi`,
+holder:`Supporto · spostamento trasversale`,edit:`Modifica`,done:`Fatto`,h_free:`Inserisci spostamento`,h_name_aria:`Nome del supporto`,h_val_aria:`Spostamento in mm`,h_del_aria:`Elimina supporto`,h_add:`+ Aggiungi supporto`,h_hint:`Spostamento = altezza del filo sopra la faccia con cui il supporto poggia sulla barra.`,h_new:`Supporto {n}`,
+stone:`Mola`,settings:`Impostazioni`,settings_sum:`Mole, macchina, angoli preferiti`,sel_aria:`Scegli la mola`,new:`+ Nuova`,del:`Elimina`,del_confirm:`Sicuro?`,name:`Nome`,noname:`Senza nome`,
+D:`Ø della mola D`,D_hint:`rimisurare dopo la ravvivatura`,bar:`Ø della barra`,favs:`Angoli preferiti (tutte le mole)`,fav_aria:`Angolo preferito {n}`,
+dl:`Spostamento longitudinale extra`,dl_hint:`solo se L non è misurata dall’interno del gancio`,
+tx:`Topbar: punto laterale`,tx_hint:`punto di misura a destra del centro della mola, in verticale sotto la barra`,ty:`Topbar: altezza del punto`,ty_hint:`punto di misura sopra il centro della mola`,
+fx:`Frontbar: punto laterale`,fx_hint:`punto di misura a destra del centro della mola`,fy:`Frontbar: altezza del punto`,fy_hint:`punto di misura sopra il centro della mola, barra in orizzontale alla sua destra`,
+more:`Altro`,more_sum:`Guida, valori indicativi, consigli, formula`,m_ph:`es. 90`,m_hint:`La distanza misurata dà`,out_of_range:`fuori intervallo`,
+sens:`Con questi valori: 1° in più ≈ {a} mm. 1 mm di Ø mola in meno ≈ {w} mm.`,invalid:`Inserisci valori validi (angolo 0–89°).`,
+st_local:`I valori sono salvati su questo dispositivo.`,st_load:`Caricamento delle mole salvate …`,st_slow:`Archivio dell’account non ancora raggiungibile – i valori restano salvati su questo dispositivo.`,st_ok:`Salvato automaticamente – anche sugli altri tuoi dispositivi.`,st_err:`Salvataggio nell’account non possibile ora – salvato su questo dispositivo.`,
+detail:`Dettaglio gancio`,stone_new:`Mola {n}`,lang:`Lingua`,
+def_normal:`Normale`,def_japan:`Giapponese`,def_strop:`Cuoio`,def_knife:`Supporto coltelli`,def_direct:`Diretto`,
+setup_h:`Come regolare correttamente`,
+setup:[`<b>Scegli la mola.</b> Rimisura il diametro dopo ogni ravvivatura e inseriscilo in Impostazioni.`,
+`<b>Misura lo spostamento trasversale (Δq).</b> Appoggia il supporto con il pezzo serrato sul bordo di un tavolo piano come sta sulla barra: faccia d’appoggio in basso, gancio oltre il bordo. L’altezza del filo sopra il tavolo è Δq. Misura una volta per supporto e tipo di utensile e salvala come supporto.`,
+`<b>Misura la lunghezza L:</b> dall’interno del gancio fino al filo, parallela al supporto. Per i coltelli, nel punto che tocca la mola. Verso la pancia e la punta L cambia, e con essa un po’ l’angolo.`,
+`<b>Scegli l’angolo</b> (valori indicativi sotto). α è sempre riferito alla faccia d’appoggio del supporto, per lato.`,
+`<b>Regola la barra:</b> con <b>Radial</b> misura dalla mola al lato superiore della barra, sulla linea verso il centro della mola, ad es. con calibro o spessore. Con <b>Topbar</b> in verticale dal punto di misura al bordo superiore della barra, con <b>Frontbar</b> in orizzontale dal punto di misura al bordo esterno destro. 0,5 mm di errore sono circa 0,4°. Ø della barra e punti di misura si inseriscono una volta per la tua macchina in Impostazioni → Macchina.`,
+`<b>Verifica con il pennarello:</b> colora il bisello, appoggia il pezzo, gira un po’ la mola a mano. Colore tolto ovunque: va bene. Solo sul filo: troppo ripido, riduci la distanza. Solo dietro sul bisello: troppo piatto, aumenta la distanza. La verifica inversa sopra dà l’angolo di un bisello esistente.`],
+tools_h:`Valori indicativi per utensile`,
+tools:[[`Coltelli da cucina europei`,`15–20°`,`Il filo è circa a metà della lama: Δq ≈ spessore del supporto + metà spessore della lama al bisello; meglio misurare. Affilare entrambi i lati allo stesso modo, girare il coltello nel supporto.`],
+[`Coltelli giapponesi`,`10–15°`,`Acciaio duro e sottile: angolo piatto, poca pressione. Coltelli a un filo (kataba): affilare solo il lato anteriore; il dorso concavo solo spianarlo.`],
+[`Coltelli tascabili, da caccia, outdoor`,`20–25°`,`Angolo robusto per legno, cartone, corda. Δq come per i coltelli da cucina.`],
+[`Coltelli da intaglio`,`10–15°`,`Molto piatto per tagli puliti nel legno tenero. Spesso a un filo: bisello verso la mola.`],
+[`Scalpelli, ferri da pialla`,`25° (+5°)`,`Dorso piano verso l’alto, bisello verso la mola. Il filo è sulla faccia superiore: Δq = spessore del supporto + spessore pieno del ferro. Per legno duro un microbisello a 30°, per testa fino a 35°. Mai affilare il dorso sulla mola.`],
+[`Sgorbie da tornio`,`30–45°`,`Ruotare uniformemente attorno all’asse durante l’affilatura. Misurare Δq al centro del filo.`],
+[`Accette, asce`,`25–30°`,`Pesanti e corte: misurare L con cura e affilare lentamente perché nulla si scaldi.`],
+[`Forbici`,`45–60°`,`Forbici da casa circa 60°, forbici più fini circa 45°. Affilare solo il bisello stretto, mai la faccia interna (verso l’alto). Δq = spessore del supporto + spessore della lama. Le forbici da parrucchiere meglio a uno specialista.`],
+[`Cuoio`,`come l’affilatura +1–2°`,`Scegli la mola in cuoio, stesso supporto e stessa L. La mola deve girare allontanandosi dal filo, altrimenti la lama taglia il cuoio.`]],
+tools_note:`Valori comuni per lato. Se il produttore indica un angolo, vale quello.`,
+tips_h:`Buono a sapersi`,
+tips:[`<b>La bava come segnale:</b> affila finché sul lato opposto si forma una bava sottile lungo tutto il filo. La senti con l’unghia allontanandola dalla lama. Solo allora cambia lato.`,
+`<b>Ordine delle mole:</b> mola grossa solo per formare il bisello e togliere tacche. Mola fine per il vero filo. Finire sul cuoio, che toglie la bava e lucida. Cambiando, tieni supporto, L e angolo; cambia solo la mola.`,
+`<b>Entrambi i lati uguali:</b> sulle lame a doppio bisello lo stesso numero di passate per lato, altrimenti il filo si decentra.`,
+`<b>Poca pressione, tutta la larghezza:</b> premi leggermente e muovi il pezzo uniformemente su tutta la larghezza della mola. Così si consuma in modo uniforme e va ravvivata meno spesso.`,
+`<b>Evita il calore:</b> sulle mole a secco il filo si scalda in fretta. Colori di rinvenimento blu o gialli indicano che l’acciaio si è addolcito. Fermati e raffredda spesso. Con un’affilatrice ad acqua nessun problema.`,
+`<b>Senso di rotazione:</b> se la mola gira verso il filo, affila più in fretta e crea una bava forte. Se gira allontanandosi, è più fine. Il cuoio sempre allontanandosi dal filo.`,
+`<b>L’affilatura concava è normale:</b> una mola rotonda incava leggermente il bisello, tanto più quanto il Ø è piccolo. Il filo tende a essere più tagliente e alla riaffilatura si toglie meno materiale.`,
+`<b>Microbisello:</b> per un filo più duraturo, alcune passate con 2–5° in più dopo l’affilatura. Alla riaffilatura spesso basta questo bisello stretto.`,
+`<b>Verifica il filo:</b> guarda il filo di fronte controluce. I punti smussati brillano come puntini o linea; un filo affilato è invisibile. Oppure taglia un foglio di carta sospeso.`,
+`<b>Non per la mola:</b> lame seghettate, denti di sega e lame in ceramica non vanno su questa affilatrice.`],
+calc_h:`Come si calcola`,
+calc_note:`R = D/2, r = raggio della barra, d = centro mola ↔ centro barra. Il supporto poggia con il lato inferiore sopra la barra e si aggancia dietro con il gancio ad angolo retto (due punti di contatto). Il centro della barra è quindi r sotto la faccia di riferimento (h) e r davanti all’interno del gancio (L′). L si misura dall’interno del gancio al filo. α è l’angolo tra faccia di riferimento e tangente della mola. Δq è lo spostamento trasversale: altezza del filo sopra la faccia d’appoggio sulla barra; Δl è uno spostamento longitudinale extra, normalmente 0. Radial: A si misura sulla linea verso il centro, dalla mola al lato superiore della barra. Topbar: la barra è in verticale sopra il punto P (x<sub>P</sub> a destra, y<sub>P</sub> sopra il centro, predefinito 50 e 20 mm); T è la distanza verticale fino al bordo superiore della barra. Frontbar: la barra è in orizzontale a destra del punto F (predefinito 65 mm a destra, 30 mm in alto); F si misura in orizzontale fino al bordo esterno destro. L’angolo dipende solo da d, quindi tutti i metodi danno la stessa affilatura.`},
+
+pt:{loc:`pt-PT`,
+invalid_bar:`Ainda falta o Ø da barra desta máquina (Definições → Máquina).`,
+dev:`Máquina`,dev_new:`Máquina {n}`,dev_name:`Nome da máquina`,
+mode_aria:`Método de medição`,svg_aria:`Desenho cotado da mó, barra e peça`,
+lab_rad:`Distância mó → topo da barra`,lab_top:`Topbar: ponto de medição → aresta superior da barra`,lab_front:`Frontbar: ponto de medição → aresta exterior direita da barra`,
+len:`Comprimento da peça L`,shorter:`1 mm a menos`,longer:`1 mm a mais`,
+angle:`Ângulo de afiação`,angle_free:`Introduzir ângulo`,deg_aria:`{v} graus`,
+holder:`Suporte · desvio transversal`,edit:`Editar`,done:`Concluído`,h_free:`Introduzir desvio`,h_name_aria:`Nome do suporte`,h_val_aria:`Desvio em mm`,h_del_aria:`Eliminar suporte`,h_add:`+ Adicionar suporte`,h_hint:`Desvio = altura do gume acima da face com que o suporte assenta na barra.`,h_new:`Suporte {n}`,
+stone:`Mó`,settings:`Definições`,settings_sum:`Mós, máquina, ângulos favoritos`,sel_aria:`Escolher mó`,new:`+ Nova`,del:`Eliminar`,del_confirm:`Tem a certeza?`,name:`Nome`,noname:`Sem nome`,
+D:`Ø da mó D`,D_hint:`medir de novo após dressagem`,bar:`Ø da barra`,favs:`Ângulos favoritos (todas as mós)`,fav_aria:`Ângulo favorito {n}`,
+dl:`Desvio longitudinal extra`,dl_hint:`só se L não for medido a partir do interior do gancho`,
+tx:`Topbar: ponto lateral`,tx_hint:`ponto de medição à direita do centro da mó, na vertical abaixo da barra`,ty:`Topbar: altura do ponto`,ty_hint:`ponto de medição acima do centro da mó`,
+fx:`Frontbar: ponto lateral`,fx_hint:`ponto de medição à direita do centro da mó`,fy:`Frontbar: altura do ponto`,fy_hint:`ponto de medição acima do centro da mó, barra na horizontal à sua direita`,
+more:`Mais`,more_sum:`Guia de ajuste, valores de referência, dicas, fórmula`,m_ph:`ex. 90`,m_hint:`A distância medida dá`,out_of_range:`fora do intervalo`,
+sens:`Com estes valores: 1° a mais ≈ {a} mm. 1 mm a menos de Ø da mó ≈ {w} mm.`,invalid:`Introduza valores válidos (ângulo 0–89°).`,
+st_local:`Os valores são guardados neste dispositivo.`,st_load:`A carregar mós guardadas …`,st_slow:`Armazenamento da conta ainda indisponível – os valores ficam guardados neste dispositivo.`,st_ok:`Guardado automaticamente – também nos outros dispositivos.`,st_err:`De momento não é possível guardar na conta – guardado neste dispositivo.`,
+detail:`Detalhe do gancho`,stone_new:`Mó {n}`,lang:`Idioma`,
+def_normal:`Normal`,def_japan:`Japonesa`,def_strop:`Couro de assentar`,def_knife:`Suporte de facas`,def_direct:`Direto`,
+setup_h:`Como ajustar corretamente`,
+setup:[`<b>Escolher a mó.</b> Medir de novo o diâmetro após cada dressagem e introduzi-lo nas Definições.`,
+`<b>Medir o desvio transversal (Δq).</b> Colocar o suporte com a peça presa na aresta de uma mesa plana tal como assenta na barra: face de apoio para baixo, gancho pendurado na aresta. A altura do gume acima da mesa é Δq. Medir uma vez por suporte e tipo de ferramenta e guardar como suporte.`,
+`<b>Medir o comprimento L:</b> do interior do gancho até ao gume, paralelo ao suporte. Em facas, no ponto que toca a mó. Na barriga e na ponta L muda e com ele um pouco o ângulo.`,
+`<b>Escolher o ângulo</b> (valores de referência abaixo). α conta-se sempre em relação à face de apoio do suporte, por lado.`,
+`<b>Ajustar a barra:</b> em <b>Radial</b>, medir da mó até ao topo da barra, na linha para o centro da mó, p. ex. com paquímetro ou calço. Em <b>Topbar</b>, na vertical do ponto de medição até à aresta superior da barra; em <b>Frontbar</b>, na horizontal do ponto de medição até à aresta exterior direita. 0,5 mm de erro são cerca de 0,4°. O Ø da barra e os pontos de medição introduzem-se uma vez para a sua máquina em Definições → Máquina.`,
+`<b>Verificar com marcador:</b> pintar o bisel, colocar a peça, rodar a mó um pouco à mão. Cor removida por igual: certo. Só no gume: inclinado demais, reduzir a distância. Só atrás no bisel: plano demais, aumentar a distância. A verificação inversa acima dá o ângulo de um bisel existente.`],
+tools_h:`Valores de referência por ferramenta`,
+tools:[[`Facas de cozinha europeias`,`15–20°`,`O gume fica mais ou menos no meio da lâmina: Δq ≈ espessura do suporte + meia espessura da lâmina no bisel; melhor medir. Afiar os dois lados por igual, virar a faca no suporte.`],
+[`Facas japonesas`,`10–15°`,`Aço duro e fino: ângulo baixo, pouca pressão. Facas de um só bisel (kataba): afiar só a face da frente; o dorso côncavo apenas assentar plano.`],
+[`Canivetes, facas de caça e outdoor`,`20–25°`,`Ângulo robusto para madeira, cartão, corda. Δq como nas facas de cozinha.`],
+[`Facas de entalhe`,`10–15°`,`Muito baixo para cortes limpos em madeira macia. Muitas vezes um só bisel: bisel virado para a mó.`],
+[`Formões, ferros de plaina`,`25° (+5°)`,`Costas planas para cima, bisel para a mó. O gume fica na face de cima: Δq = espessura do suporte + espessura total do ferro. Para madeira dura microbisel a 30°, para topo até 35°. Nunca afiar as costas na mó.`],
+[`Goivas de torno`,`30–45°`,`Rodar uniformemente à volta do eixo ao afiar. Medir Δq no meio do gume.`],
+[`Machadinhas, machados`,`25–30°`,`Pesados e curtos: medir L com cuidado e afiar devagar para nada aquecer.`],
+[`Tesouras`,`45–60°`,`Tesouras domésticas cerca de 60°, tesouras mais finas cerca de 45°. Afiar só o bisel estreito, nunca a face interior (virada para cima). Δq = espessura do suporte + espessura da lâmina. Tesouras de cabeleireiro, melhor a um especialista.`],
+[`Couro de assentar`,`como a afiação +1–2°`,`Escolher a mó de couro, mesmo suporte e mesmo L. A mó tem de rodar a afastar-se do gume, senão a lâmina corta o couro.`]],
+tools_note:`Valores habituais por lado. Se o fabricante indicar um ângulo, vale esse.`,
+tips_h:`Bom saber`,
+tips:[`<b>A rebarba como sinal:</b> afiar até se formar uma rebarba fina ao longo de todo o gume do lado oposto. Sente-se com a unha afastando-a da lâmina. Só então mudar de lado.`,
+`<b>Ordem das mós:</b> mó grossa só para formar o bisel e tirar mossas. Mó fina para o gume propriamente dito. Terminar no couro, que tira a rebarba e pole. Ao mudar, manter suporte, L e ângulo; só muda a mó.`,
+`<b>Os dois lados iguais:</b> em lâminas de duplo bisel, o mesmo número de passagens por lado; senão o gume descentra.`,
+`<b>Pouca pressão, toda a largura:</b> pressionar levemente e mover a peça por igual por toda a largura da mó. Assim gasta-se por igual e precisa de menos dressagem.`,
+`<b>Evitar calor:</b> em mós a seco o gume aquece depressa. Cores de revenido azuis ou amarelas indicam que o aço amoleceu. Parar e arrefecer muitas vezes. Numa afiadora a água não há problema.`,
+`<b>Sentido de rotação:</b> com a mó a rodar para o gume, afia mais depressa e faz uma rebarba forte. A afastar-se do gume, é mais fino. O couro sempre a afastar-se do gume.`,
+`<b>A afiação côncava é normal:</b> uma mó redonda deixa o bisel ligeiramente côncavo, tanto mais quanto menor o Ø. O gume tende a ficar mais afiado e ao reafiar sai menos material.`,
+`<b>Microbisel:</b> para um gume mais duradouro, algumas passagens com 2–5° a mais após a afiação. Ao reafiar, muitas vezes basta este bisel estreito.`,
+`<b>Verificar o gume:</b> olhar o gume de frente contra a luz. As zonas rombas brilham como pontos ou linha; um gume afiado é invisível. Ou cortar uma folha de papel suspensa.`,
+`<b>Não para a mó:</b> lâminas serrilhadas, dentes de serra e lâminas de cerâmica não são para esta afiadora.`],
+calc_h:`Como é calculado`,
+calc_note:`R = D/2, r = raio da barra, d = centro da mó ↔ centro da barra. O suporte assenta com a face inferior em cima da barra e engancha por trás com o gancho em ângulo reto (dois pontos de contacto). Assim o centro da barra fica r abaixo da face de referência (h) e r à frente do interior do gancho (L′). L mede-se do interior do gancho até ao gume. α é o ângulo entre a face de referência e a tangente da mó. Δq é o desvio transversal: altura do gume acima da face de apoio na barra; Δl é um desvio longitudinal extra, normalmente 0. Radial: A mede-se na linha para o centro, da mó ao topo da barra. Topbar: a barra fica na vertical acima do ponto P (x<sub>P</sub> à direita, y<sub>P</sub> acima do centro, por omissão 50 e 20 mm); T é a distância vertical até à aresta superior da barra. Frontbar: a barra fica na horizontal à direita do ponto F (por omissão 65 mm à direita, 30 mm acima); F mede-se na horizontal até à aresta exterior direita. O ângulo depende só de d, por isso todos os métodos dão a mesma afiação.`},
+
+nl:{loc:`nl-NL`,
+invalid_bar:`Voor deze machine ontbreekt nog de stang-Ø (Instellingen → Machine).`,
+dev:`Machine`,dev_new:`Machine {n}`,dev_name:`Naam van de machine`,
+mode_aria:`Meetmethode`,svg_aria:`Maattekening van slijpschijf, stang en werkstuk`,
+lab_rad:`Afstand schijf → bovenkant stang`,lab_top:`Topbar: meetpunt → bovenrand stang`,lab_front:`Frontbar: meetpunt → rechter buitenrand stang`,
+len:`Lengte werkstuk L`,shorter:`1 mm korter`,longer:`1 mm langer`,
+angle:`Slijphoek`,angle_free:`Hoek invoeren`,deg_aria:`{v} graden`,
+holder:`Houder · dwarsverschuiving`,edit:`Bewerken`,done:`Klaar`,h_free:`Verschuiving invoeren`,h_name_aria:`Naam van de houder`,h_val_aria:`Verschuiving in mm`,h_del_aria:`Houder verwijderen`,h_add:`+ Houder toevoegen`,h_hint:`Verschuiving = hoogte van de snede boven het vlak waarmee de houder op de stang rust.`,h_new:`Houder {n}`,
+stone:`Steen`,settings:`Instellingen`,settings_sum:`Stenen, machine, favoriete hoeken`,sel_aria:`Steen kiezen`,new:`+ Nieuw`,del:`Verwijderen`,del_confirm:`Zeker?`,name:`Naam`,noname:`Zonder naam`,
+D:`Schijf-Ø D`,D_hint:`na het africhten opnieuw meten`,bar:`Stang-Ø`,favs:`Favoriete hoeken (alle stenen)`,fav_aria:`Favoriete hoek {n}`,
+dl:`Extra verschuiving in lengterichting`,dl_hint:`alleen als L niet vanaf de binnenkant van de haak wordt gemeten`,
+tx:`Topbar: punt zijwaarts`,tx_hint:`meetpunt rechts van het schijfmidden, verticaal onder de stang`,ty:`Topbar: hoogte punt`,ty_hint:`meetpunt boven het schijfmidden`,
+fx:`Frontbar: punt zijwaarts`,fx_hint:`meetpunt rechts van het schijfmidden`,fy:`Frontbar: hoogte punt`,fy_hint:`meetpunt boven het schijfmidden, stang horizontaal rechts ervan`,
+more:`Meer`,more_sum:`Instelhulp, richtwaarden, tips, formule`,m_ph:`bijv. 90`,m_hint:`Gemeten afstand geeft`,out_of_range:`buiten bereik`,
+sens:`Bij deze waarden: 1° meer hoek ≈ {a} mm. 1 mm kleinere schijf-Ø ≈ {w} mm.`,invalid:`Voer geldige waarden in (hoek 0–89°).`,
+st_local:`Waarden worden op dit apparaat opgeslagen.`,st_load:`Opgeslagen stenen laden …`,st_slow:`Accountopslag nog niet bereikbaar – waarden blijven op dit apparaat bewaard.`,st_ok:`Automatisch opgeslagen – ook op je andere apparaten.`,st_err:`Opslaan in het account lukt nu niet – opgeslagen op dit apparaat.`,
+detail:`Detail haak`,stone_new:`Steen {n}`,lang:`Taal`,
+def_normal:`Normaal`,def_japan:`Japans`,def_strop:`Aanzetleer`,def_knife:`Meshouder`,def_direct:`Direct`,
+setup_h:`Zo stel je goed in`,
+setup:[`<b>Steen kiezen.</b> De diameter na elk africhten opnieuw meten en onder Instellingen invullen.`,
+`<b>Dwarsverschuiving (Δq) meten.</b> Leg de houder met ingeklemd werkstuk zo op een vlakke tafelrand als hij op de stang ligt: steunvlak onder, haak over de rand. De hoogte van de snede boven de tafel is Δq. Eén keer per houder en soort gereedschap meten en als houder opslaan.`,
+`<b>Lengte L meten:</b> van de binnenkant van de haak tot de snede, evenwijdig aan de houder. Bij messen op de plek die op de steen ligt. Bij de buik en punt verandert L en daarmee iets de hoek.`,
+`<b>Hoek kiezen</b> (richtwaarden hieronder). α telt altijd ten opzichte van het steunvlak van de houder, per kant.`,
+`<b>Stang instellen:</b> bij <b>Radial</b> de afstand van de schijf tot de bovenkant van de stang meten, op de lijn naar het schijfmidden, bijv. met schuifmaat of afstandsblok. Bij <b>Topbar</b> verticaal van het meetpunt tot de bovenrand van de stang, bij <b>Frontbar</b> horizontaal van het meetpunt tot de rechter buitenrand. 0,5 mm fout is ongeveer 0,4°. Stang-Ø en meetpunten vul je één keer voor je machine in onder Instellingen → Machine.`,
+`<b>Controleren met stift:</b> facet inkleuren, werkstuk opleggen, schijf met de hand een stukje draaien. Kleur overal gelijk weg: goed. Alleen bij de snede weg: te steil, afstand verkleinen. Alleen achteraan het facet weg: te vlak, afstand vergroten. Met de controle hierboven krijg je de hoek van een bestaand facet.`],
+tools_h:`Richtwaarden per gereedschap`,
+tools:[[`Keukenmessen, Europees`,`15–20°`,`De snede ligt ongeveer midden in het lemmet: Δq ≈ dikte houder + halve lemmetdikte bij het facet; beter meten. Beide kanten even vaak slijpen, mes in de houder omdraaien.`],
+[`Japanse messen`,`10–15°`,`Hard, dun staal: vlakke hoek, weinig druk. Enkelzijdige messen (kataba) alleen aan de voorkant slijpen, de holle achterkant alleen vlak aanzetten.`],
+[`Zak-, jacht-, outdoormessen`,`20–25°`,`Robuuste hoek voor hout, karton, touw. Δq als bij keukenmessen.`],
+[`Snijmessen (houtsnijden)`,`10–15°`,`Heel vlak voor schone sneden in zacht hout. Vaak enkelzijdig: facet naar de schijf.`],
+[`Beitels, schaafbeitels`,`25° (+5°)`,`Vlakke rug omhoog, facet naar de schijf. De snede ligt aan de bovenkant: Δq = dikte houder + volle dikte van het ijzer. Voor hardhout een microfacet van 30°, voor kopshout tot 35°. De rug nooit op de schijf slijpen.`],
+[`Draaibeitels, gutsen`,`30–45°`,`Tijdens het slijpen gelijkmatig om de lengteas rollen. Δq in het midden van de snede meten.`],
+[`Bijlen`,`25–30°`,`Zwaar en kort: L nauwkeurig meten en langzaam slijpen, zodat niets heet wordt.`],
+[`Scharen`,`45–60°`,`Huishoudscharen ongeveer 60°, fijnere scharen rond 45°. Alleen het smalle facet slijpen, nooit de binnenkant (ligt boven). Δq = dikte houder + bladdikte. Kappersscharen liever naar een vakman.`],
+[`Aanzetleer`,`als geslepen +1–2°`,`Kies de leerschijf, dezelfde houder en dezelfde L. De schijf moet van de snede af draaien, anders snijdt het lemmet in het leer.`]],
+tools_note:`Gebruikelijke waarden per kant. Geeft de fabrikant een hoek op, dan geldt die.`,
+tips_h:`Goed om te weten`,
+tips:[`<b>De braam als teken:</b> slijpen tot aan de andere kant over de hele snede een fijne braam ontstaat. Voelbaar met de nagel van het lemmet af. Pas dan van kant wisselen.`,
+`<b>Volgorde van de stenen:</b> grove steen alleen voor het facet en voor kerven. Fijne steen voor de eigenlijke scherpte. Tot slot het leer: het haalt de braam weg en polijst. Bij het wisselen houder, L en hoek gelijk laten; alleen de steen verandert.`,
+`<b>Beide kanten gelijk:</b> bij dubbelzijdige lemmeten evenveel halen per kant, anders loopt de snede uit het midden.`,
+`<b>Weinig druk, hele breedte:</b> licht aandrukken en het werkstuk gelijkmatig over de volle breedte van de steen bewegen. Zo slijt de steen vlak en hoeft hij minder vaak afgericht te worden.`,
+`<b>Hitte vermijden:</b> op droge stenen wordt de snede snel heet. Blauwe of gele aanloopkleuren betekenen dat het staal daar zacht is geworden. Vaak pauzeren en afkoelen. Op een natslijper geen probleem.`,
+`<b>Draairichting:</b> draait de steen naar de snede toe, dan slijpt hij sneller met een sterke braam. Draait hij van de snede af, dan wordt het fijner. Leer altijd van de snede af.`,
+`<b>Hol slijpen is normaal:</b> een ronde steen slijpt het facet licht hol, sterker bij een kleinere Ø. De snede wordt daardoor eerder scherper, en bij naslijpen hoeft minder materiaal weg.`,
+`<b>Microfacet:</b> voor een duurzamere snede na het slijpen nog een paar halen met 2–5° meer. Bij naslijpen volstaat dan vaak alleen dit smalle facet.`,
+`<b>Scherpte controleren:</b> de snede van voren tegen het licht houden. Botte plekken glanzen als lichte puntjes of een lijn; een scherpe snede is onzichtbaar. Of een vrij hangend vel papier snijden.`,
+`<b>Niet voor de steen:</b> kartelsnedes, zaagtanden en keramische lemmeten horen niet op deze slijper.`],
+calc_h:`Zo wordt gerekend`,
+calc_note:`R = D/2, r = stangstraal, d = schijfmidden ↔ stangmidden. De houder ligt met de onderkant op de stang en haakt er met de rechthoekige haak achter (twee contactpunten). Daardoor ligt het stangmidden r onder het referentievlak (h) en r voor de binnenkant van de haak (L′). L wordt gemeten van de binnenkant van de haak tot de snede. α is de hoek tussen referentievlak en raaklijn van de schijf. Δq is de dwarsverschuiving: hoogte van de snede boven het steunvlak op de stang; Δl is een extra verschuiving in lengterichting, normaal 0. Radial: A wordt gemeten op de lijn naar het midden, van de schijf tot de bovenkant van de stang. Topbar: de stang staat verticaal boven meetpunt P (x<sub>P</sub> rechts, y<sub>P</sub> boven het midden, standaard 50 en 20 mm); T is de verticale afstand tot de bovenrand van de stang. Frontbar: de stang ligt horizontaal rechts van meetpunt F (standaard 65 mm rechts, 30 mm hoog); F wordt horizontaal gemeten tot de rechter buitenrand. De hoek hangt alleen af van d, daarom geven alle methoden dezelfde slijpsnede.`},
+
+pl:{loc:`pl-PL`,
+invalid_bar:`Dla tej szlifierki brakuje jeszcze Ø pręta (Ustawienia → Szlifierka).`,
+dev:`Szlifierka`,dev_new:`Szlifierka {n}`,dev_name:`Nazwa szlifierki`,
+mode_aria:`Metoda pomiaru`,svg_aria:`Rysunek wymiarowy tarczy, pręta i przedmiotu`,
+lab_rad:`Odległość tarcza → góra pręta`,lab_top:`Topbar: punkt pomiarowy → górna krawędź pręta`,lab_front:`Frontbar: punkt pomiarowy → prawa zewnętrzna krawędź pręta`,
+len:`Długość przedmiotu L`,shorter:`1 mm krócej`,longer:`1 mm dłużej`,
+angle:`Kąt ostrzenia`,angle_free:`Wpisz kąt`,deg_aria:`{v} stopni`,
+holder:`Uchwyt · przesunięcie poprzeczne`,edit:`Edytuj`,done:`Gotowe`,h_free:`Wpisz przesunięcie`,h_name_aria:`Nazwa uchwytu`,h_val_aria:`Przesunięcie w mm`,h_del_aria:`Usuń uchwyt`,h_add:`+ Dodaj uchwyt`,h_hint:`Przesunięcie = wysokość ostrza nad powierzchnią, którą uchwyt opiera się na pręcie.`,h_new:`Uchwyt {n}`,
+stone:`Kamień`,settings:`Ustawienia`,settings_sum:`Kamienie, szlifierka, ulubione kąty`,sel_aria:`Wybierz kamień`,new:`+ Nowy`,del:`Usuń`,del_confirm:`Na pewno?`,name:`Nazwa`,noname:`Bez nazwy`,
+D:`Ø tarczy D`,D_hint:`zmierzyć ponownie po obciąganiu`,bar:`Ø pręta`,favs:`Ulubione kąty (wszystkie kamienie)`,fav_aria:`Ulubiony kąt {n}`,
+dl:`Dodatkowe przesunięcie wzdłużne`,dl_hint:`tylko gdy L nie jest mierzone od wewnętrznej krawędzi haka`,
+tx:`Topbar: punkt w bok`,tx_hint:`punkt pomiarowy na prawo od środka tarczy, pionowo pod prętem`,ty:`Topbar: wysokość punktu`,ty_hint:`punkt pomiarowy nad środkiem tarczy`,
+fx:`Frontbar: punkt w bok`,fx_hint:`punkt pomiarowy na prawo od środka tarczy`,fy:`Frontbar: wysokość punktu`,fy_hint:`punkt pomiarowy nad środkiem tarczy, pręt poziomo na prawo od niego`,
+more:`Więcej`,more_sum:`Instrukcja, wartości orientacyjne, porady, wzór`,m_ph:`np. 90`,m_hint:`Zmierzona odległość daje`,out_of_range:`poza zakresem`,
+sens:`Przy tych wartościach: 1° więcej ≈ {a} mm. 1 mm mniejsza Ø tarczy ≈ {w} mm.`,invalid:`Wpisz prawidłowe wartości (kąt 0–89°).`,
+st_local:`Wartości są zapisywane na tym urządzeniu.`,st_load:`Wczytywanie zapisanych kamieni …`,st_slow:`Pamięć konta jeszcze niedostępna – wartości pozostają zapisane na tym urządzeniu.`,st_ok:`Zapisano automatycznie – także na innych urządzeniach.`,st_err:`Zapis na koncie jest teraz niemożliwy – zapisano na tym urządzeniu.`,
+detail:`Szczegół haka`,stone_new:`Kamień {n}`,lang:`Język`,
+def_normal:`Normalny`,def_japan:`Japoński`,def_strop:`Skóra do polerowania`,def_knife:`Uchwyt do noży`,def_direct:`Bezpośrednio`,
+setup_h:`Jak prawidłowo ustawić`,
+setup:[`<b>Wybierz kamień.</b> Po każdym obciąganiu zmierz średnicę na nowo i wpisz ją w Ustawieniach.`,
+`<b>Zmierz przesunięcie poprzeczne (Δq).</b> Połóż uchwyt z zamocowanym przedmiotem na krawędzi płaskiego stołu tak, jak leży na pręcie: powierzchnia oporowa na dole, hak zwisa za krawędź. Wysokość ostrza nad stołem to Δq. Zmierz raz dla każdego uchwytu i rodzaju narzędzia i zapisz jako uchwyt.`,
+`<b>Zmierz długość L:</b> od wewnętrznej krawędzi haka do ostrza, równolegle do uchwytu. W nożach w miejscu, które dotyka kamienia. Przy brzuścu i czubku L się zmienia, a z nią nieco kąt.`,
+`<b>Wybierz kąt</b> (wartości orientacyjne niżej). α liczy się zawsze względem powierzchni oporowej uchwytu, na stronę.`,
+`<b>Ustaw pręt:</b> w trybie <b>Radial</b> zmierz od tarczy do góry pręta, na linii do środka tarczy, np. suwmiarką lub klockiem dystansowym. W <b>Topbar</b> pionowo od punktu pomiarowego do górnej krawędzi pręta, w <b>Frontbar</b> poziomo od punktu pomiarowego do prawej zewnętrznej krawędzi. 0,5 mm błędu to około 0,4°. Ø pręta i punkty pomiarowe wpisujesz raz dla swojej szlifierki w Ustawienia → Szlifierka.`,
+`<b>Sprawdź markerem:</b> zamaluj fazę, połóż przedmiot, obróć tarczę ręką. Farba zeszła równo: dobrze. Tylko przy ostrzu: za stromo, zmniejsz odległość. Tylko z tyłu fazy: za płasko, zwiększ odległość. Sprawdzenie odwrotne wyżej daje kąt istniejącej fazy.`],
+tools_h:`Wartości orientacyjne według narzędzia`,
+tools:[[`Noże kuchenne, europejskie`,`15–20°`,`Ostrze leży mniej więcej w środku głowni: Δq ≈ grubość uchwytu + połowa grubości głowni przy fazie; lepiej zmierzyć. Ostrzyć obie strony tak samo, obracać nóż w uchwycie.`],
+[`Noże japońskie`,`10–15°`,`Twarda, cienka stal: płaski kąt, mały nacisk. Noże jednostronne (kataba) ostrzyć tylko z przodu; wklęsły tył tylko wyrównać na płasko.`],
+[`Noże kieszonkowe, myśliwskie, outdoorowe`,`20–25°`,`Mocny kąt do drewna, kartonu, liny. Δq jak przy nożach kuchennych.`],
+[`Noże snycerskie`,`10–15°`,`Bardzo płasko dla czystych cięć w miękkim drewnie. Często jednostronne: faza do tarczy.`],
+[`Dłuta, noże strugów`,`25° (+5°)`,`Płaski grzbiet do góry, faza do tarczy. Ostrze leży na górnej stronie: Δq = grubość uchwytu + pełna grubość noża. Do twardego drewna mikrofaza 30°, do czoła do 35°. Nigdy nie szlifować grzbietu na tarczy.`],
+[`Dłuta tokarskie`,`30–45°`,`Podczas ostrzenia równomiernie obracać wokół osi. Δq mierzyć na środku ostrza.`],
+[`Toporki, siekiery`,`25–30°`,`Ciężkie i krótkie: dokładnie zmierzyć L i ostrzyć powoli, żeby nic się nie nagrzało.`],
+[`Nożyczki`,`45–60°`,`Nożyczki domowe około 60°, delikatniejsze około 45°. Ostrzyć tylko wąską fazę, nigdy strony wewnętrznej (u góry). Δq = grubość uchwytu + grubość ostrza. Nożyczki fryzjerskie lepiej oddać specjaliście.`],
+[`Skóra do polerowania`,`jak ostrzenie +1–2°`,`Wybierz tarczę skórzaną, ten sam uchwyt i to samo L. Tarcza musi obracać się od ostrza, inaczej ostrze tnie skórę.`]],
+tools_note:`Typowe wartości na stronę. Jeśli producent podaje kąt, obowiązuje on.`,
+tips_h:`Warto wiedzieć`,
+tips:[`<b>Zadzior jako sygnał:</b> ostrzyć, aż po drugiej stronie na całej długości ostrza powstanie drobny zadzior. Wyczuwalny paznokciem od ostrza na zewnątrz. Dopiero wtedy zmienić stronę.`,
+`<b>Kolejność kamieni:</b> gruby kamień tylko do wyprowadzenia fazy i wyszczerbień. Drobny kamień do właściwej ostrości. Na końcu skóra – usuwa zadzior i poleruje. Przy zmianie uchwyt, L i kąt bez zmian; zmienia się tylko kamień.`,
+`<b>Obie strony równo:</b> przy głowniach dwustronnych tyle samo przejść na stronę, inaczej ostrze wędruje od środka.`,
+`<b>Mały nacisk, cała szerokość:</b> lekko dociskać i prowadzić przedmiot równomiernie po całej szerokości kamienia. Wtedy zużywa się równo i rzadziej wymaga obciągania.`,
+`<b>Unikać ciepła:</b> na suchych kamieniach ostrze szybko się nagrzewa. Niebieskie lub żółte barwy nalotowe oznaczają, że stal zmiękła. Często przerywać i chłodzić. Na szlifierce mokrej to nie problem.`,
+`<b>Kierunek obrotu:</b> gdy kamień obraca się w stronę ostrza, szlifuje szybciej i daje mocny zadzior. Gdy od ostrza – drobniej. Skóra zawsze od ostrza.`,
+`<b>Szlif wklęsły jest normalny:</b> okrągły kamień szlifuje fazę lekko wklęsło, tym bardziej im mniejsza Ø. Ostrze staje się raczej ostrzejsze, a przy ponownym ostrzeniu trzeba zebrać mniej materiału.`,
+`<b>Mikrofaza:</b> dla trwalszego ostrza po szlifowaniu kilka przejść z kątem większym o 2–5°. Przy ponownym ostrzeniu często wystarczy tylko ta wąska faza.`,
+`<b>Sprawdzanie ostrości:</b> patrzeć na ostrze od czoła pod światło. Tępe miejsca błyszczą jako jasne punkty lub linia; ostre ostrze jest niewidoczne. Albo przeciąć swobodnie wiszącą kartkę papieru.`,
+`<b>Nie na kamień:</b> ostrza ząbkowane, zęby pił i ostrza ceramiczne nie nadają się do tej szlifierki.`],
+calc_h:`Jak to jest liczone`,
+calc_note:`R = D/2, r = promień pręta, d = środek tarczy ↔ środek pręta. Uchwyt leży spodem na pręcie i zahacza za niego prostokątnym hakiem (dwa punkty styku). Dlatego środek pręta leży r pod powierzchnią odniesienia (h) i r przed wewnętrzną krawędzią haka (L′). L mierzy się od wewnętrznej krawędzi haka do ostrza. α to kąt między powierzchnią odniesienia a styczną tarczy. Δq to przesunięcie poprzeczne: wysokość ostrza nad powierzchnią oporową na pręcie; Δl to dodatkowe przesunięcie wzdłużne, zwykle 0. Radial: A mierzy się na linii do środka, od tarczy do góry pręta. Topbar: pręt jest pionowo nad punktem P (x<sub>P</sub> na prawo, y<sub>P</sub> nad środkiem, domyślnie 50 i 20 mm); T to pionowa odległość do górnej krawędzi pręta. Frontbar: pręt leży poziomo na prawo od punktu F (domyślnie 65 mm w prawo, 30 mm w górę); F mierzy się poziomo do prawej zewnętrznej krawędzi. Kąt zależy tylko od d, dlatego wszystkie metody dają to samo ostrzenie.`},
+
+ja:{loc:`ja-JP`,
+invalid_bar:`この研ぎ機のバー径がまだ入力されていません（設定 → 研ぎ機）。`,
+dev:`研ぎ機`,dev_new:`研ぎ機 {n}`,dev_name:`研ぎ機の名前`,
+mode_aria:`測定方法`,svg_aria:`砥石・バー・研削物の寸法図`,
+lab_rad:`砥石 → バー上面までの距離`,lab_top:`Topbar：測定点 → バー上端`,lab_front:`Frontbar：測定点 → バー右外端`,
+len:`研削物の長さ L`,shorter:`1 mm 短く`,longer:`1 mm 長く`,
+angle:`研ぎ角`,angle_free:`角度を入力`,deg_aria:`{v} 度`,
+holder:`ホルダー · 横方向オフセット`,edit:`編集`,done:`完了`,h_free:`オフセットを入力`,h_name_aria:`ホルダー名`,h_val_aria:`オフセット（mm）`,h_del_aria:`ホルダーを削除`,h_add:`+ ホルダーを追加`,h_hint:`オフセット ＝ ホルダーがバーに載る面から刃先までの高さ。`,h_new:`ホルダー {n}`,
+stone:`砥石`,settings:`設定`,settings_sum:`砥石、研ぎ機、お気に入り角度`,sel_aria:`砥石を選択`,new:`+ 新規`,del:`削除`,del_confirm:`本当に？`,name:`名前`,noname:`名前なし`,
+D:`砥石径 D`,D_hint:`目直し後に再測定`,bar:`バー径`,favs:`お気に入り角度（全砥石共通）`,fav_aria:`お気に入り角度 {n}`,
+dl:`追加の縦方向オフセット`,dl_hint:`L をフック内側から測らない場合のみ`,
+tx:`Topbar：点の横位置`,tx_hint:`砥石中心の右側、バーの真下にある測定点`,ty:`Topbar：点の高さ`,ty_hint:`砥石中心より上の測定点`,
+fx:`Frontbar：点の横位置`,fx_hint:`砥石中心の右側の測定点`,fy:`Frontbar：点の高さ`,fy_hint:`砥石中心より上の測定点、バーはその右に水平`,
+more:`詳細`,more_sum:`設定ガイド、目安の角度、コツ、計算式`,m_ph:`例 90`,m_hint:`測った距離から求めた角度`,out_of_range:`範囲外`,
+sens:`この値では：角度 1° 増 ≈ {a} mm。砥石径 1 mm 減 ≈ {w} mm。`,invalid:`有効な値を入力してください（角度 0～89°）。`,
+st_local:`値はこの端末に保存されます。`,st_load:`保存した砥石を読み込み中 …`,st_slow:`アカウントの保存先にまだ接続できません。値はこの端末に保存されています。`,st_ok:`自動保存しました。ほかの端末でも使えます。`,st_err:`現在アカウントに保存できません。この端末に保存しました。`,
+detail:`フック詳細`,stone_new:`砥石 {n}`,lang:`言語`,
+def_normal:`標準`,def_japan:`和砥`,def_strop:`革砥`,def_knife:`包丁ホルダー`,def_direct:`直接`,
+setup_h:`正しい設定の手順`,
+setup:[`<b>砥石を選ぶ。</b> 目直しのたびに径を測り直し、設定に入力します。`,
+`<b>横方向オフセット（Δq）を測る。</b> 研削物を固定したホルダーを、バーに載せるのと同じ向きで平らな机の端に置きます（載る面を下、フックは机の端から垂らす）。机から刃先までの高さが Δq です。ホルダーと刃物の種類ごとに一度測り、ホルダーとして保存します。`,
+`<b>長さ L を測る：</b> フック内側から刃先まで、ホルダーと平行に。包丁は砥石に当たっている位置で測ります。腹や切っ先では L が変わり、角度も少し変わります。`,
+`<b>角度を選ぶ</b>（目安は下記）。α は常にホルダーの載る面を基準にした片側の角度です。`,
+`<b>バーを合わせる：</b> <b>Radial</b> では、砥石中心に向かう線上で砥石からバー上面までをノギスやスペーサーで測ります。<b>Topbar</b> では測定点からバー上端まで垂直に、<b>Frontbar</b> では測定点からバー右外端まで水平に測ります。0.5 mm の誤差は約 0.4° です。バー径と測定点は、設定 → 研ぎ機 でお使いの機械に合わせて一度入力します。`,
+`<b>マーカーで確認：</b> 刃をマーカーで塗り、ホルダーを載せて砥石を手で少し回します。全体が均一に消えれば正解。刃先だけ消える：角度が立ちすぎ、距離を小さく。刃の付け根側だけ消える：寝すぎ、距離を大きく。上の逆算で既存の刃の角度もわかります。`],
+tools_h:`刃物別の目安角度`,
+tools:[[`洋包丁`,`15–20°`,`刃先はほぼ刃の中央：Δq ≈ ホルダー厚 + 刃先付近の刃厚の半分。実測が確実です。両面を同じ回数研ぎ、ホルダー内で包丁を裏返します。`],
+[`和包丁`,`10–15°`,`硬く薄い鋼：寝かせた角度で軽い力で。片刃（片刃包丁）は表だけ研ぎ、裏のくぼみは平らに裏押しするだけ。`],
+[`ポケット・狩猟・アウトドアナイフ`,`20–25°`,`木・段ボール・ロープ向けの丈夫な角度。Δq は洋包丁と同様。`],
+[`彫刻刀・切り出し`,`10–15°`,`柔らかい木をきれいに切るため非常に寝かせる。片刃が多い：刃を砥石側に。`],
+[`ノミ・鉋刃`,`25°（+5°）`,`平らな裏を上、刃を砥石側に。刃先は上面にある：Δq = ホルダー厚 + 刃の全厚。硬木には 30° の小刃、木口には 35° まで。裏は砥石で研がないこと。`],
+[`ろくろ用ガウジ`,`30–45°`,`研ぎながら長手方向の軸のまわりを均一に回す。Δq は刃の中央で測る。`],
+[`手斧・斧`,`25–30°`,`重く短い：L を正確に測り、熱くならないようゆっくり研ぐ。`],
+[`はさみ`,`45–60°`,`家庭用は約 60°、精密なはさみは約 45°。細い刃だけを研ぎ、内側（上向き）は絶対に研がない。Δq = ホルダー厚 + 刃厚。理容ばさみは専門店へ。`],
+[`革砥`,`研ぎ角 +1–2°`,`革砥の砥石を選び、ホルダーと L は研ぎと同じに。砥石は刃先から離れる方向に回すこと。逆だと刃が革に食い込みます。`]],
+tools_note:`片側の一般的な目安です。メーカー指定の角度があればそちらを優先してください。`,
+tips_h:`研ぎのコツ`,
+tips:[`<b>カエリが合図：</b> 反対側の刃全体に細いカエリが出るまで研ぎます。爪を刃から外へ動かすと感じられます。それから面を替えます。`,
+`<b>砥石の順番：</b> 粗い砥石は刃付けと欠け直しだけ。仕上げの切れ味は細かい砥石で。最後に革砥でカエリを取り、磨きます。替えるときはホルダー・L・角度はそのまま、砥石だけ替えます。`,
+`<b>両面を同じに：</b> 両刃は片側ずつ同じ回数。そうしないと刃先が中心からずれます。`,
+`<b>軽い力で全幅を使う：</b> 軽く当て、砥石の幅全体を均一に動かします。砥石が平らに減り、目直しの回数が減ります。`,
+`<b>熱に注意：</b> 乾式砥石では刃先がすぐ熱くなります。青や黄色の焼け色は鋼が軟らかくなった印。こまめに止めて冷やします。水研ぎ機なら問題ありません。`,
+`<b>回転方向：</b> 刃先に向かって回すと速く研げ、カエリも強く出ます。刃先から離れる方向は仕上がりが細かくなります。革砥は必ず刃先から離れる方向。`,
+`<b>ハマグリ（凹）研ぎは正常：</b> 丸い砥石では刃がわずかに凹面になり、径が小さいほど強くなります。切れ味はむしろ上がり、研ぎ直しで削る量も減ります。`,
+`<b>小刃（マイクロベベル）：</b> 刃持ちを良くするには、研いだ後に 2～5° 大きい角度で数回。研ぎ直しはこの細い刃だけで済むことが多いです。`,
+`<b>切れ味の確認：</b> 刃先を正面から光にかざします。切れない所は明るい点や線として光り、鋭い刃先は見えません。または吊るした紙を切ってみます。`,
+`<b>研いではいけないもの：</b> 波刃、のこぎりの歯、セラミック刃はこの研ぎ機には向きません。`],
+calc_h:`計算方法`,
+calc_note:`R = D/2、r = バー半径、d = 砥石中心 ↔ バー中心。ホルダーは下面がバーの上に載り、直角のフックでバーの後ろに掛かります（接点は 2 つ）。そのためバー中心は基準面より r 下（h）、フック内側より r 手前（L′）にあります。L はフック内側から刃先まで。α は基準面と砥石接線のなす角。Δq は横方向オフセット：バーへの載り面から刃先までの高さ。Δl は追加の縦方向オフセット（通常 0）。Radial：A は砥石中心へ向かう線上で、砥石からバー上面まで。Topbar：バーは測定点 P の真上（x<sub>P</sub> 右、y<sub>P</sub> 上、初期値 50 と 20 mm）。T はバー上端までの垂直距離。Frontbar：バーは測定点 F の右に水平（初期値 右 65 mm、上 30 mm）。F はバー右外端までの水平距離。角度は d だけで決まるので、どの方法でも同じ研ぎになります。`},
+
+zh:{loc:`zh-CN`,
+invalid_bar:`该磨刀机尚未填写托杆直径（设置 → 磨刀机）。`,
+dev:`磨刀机`,dev_new:`磨刀机 {n}`,dev_name:`磨刀机名称`,
+mode_aria:`测量方式`,svg_aria:`砂轮、托杆和工件的尺寸图`,
+lab_rad:`砂轮 → 托杆顶部的距离`,lab_top:`Topbar：测量点 → 托杆上沿`,lab_front:`Frontbar：测量点 → 托杆右外沿`,
+len:`工件长度 L`,shorter:`缩短 1 mm`,longer:`加长 1 mm`,
+angle:`磨削角`,angle_free:`输入角度`,deg_aria:`{v} 度`,
+holder:`夹具 · 横向偏移`,edit:`编辑`,done:`完成`,h_free:`输入偏移`,h_name_aria:`夹具名称`,h_val_aria:`偏移（mm）`,h_del_aria:`删除夹具`,h_add:`+ 添加夹具`,h_hint:`偏移 = 刃口高出夹具搭在托杆上的那个面的高度。`,h_new:`夹具 {n}`,
+stone:`砂轮`,settings:`设置`,settings_sum:`砂轮、磨刀机、常用角度`,sel_aria:`选择砂轮`,new:`+ 新建`,del:`删除`,del_confirm:`确定？`,name:`名称`,noname:`未命名`,
+D:`砂轮直径 D`,D_hint:`修整后重新测量`,bar:`托杆直径`,favs:`常用角度（所有砂轮）`,fav_aria:`常用角度 {n}`,
+dl:`额外纵向偏移`,dl_hint:`仅当 L 不是从钩子内侧量起时`,
+tx:`Topbar：测量点水平位置`,tx_hint:`砂轮中心右侧的测量点，位于托杆正下方`,ty:`Topbar：测量点高度`,ty_hint:`砂轮中心上方的测量点`,
+fx:`Frontbar：测量点水平位置`,fx_hint:`砂轮中心右侧的测量点`,fy:`Frontbar：测量点高度`,fy_hint:`砂轮中心上方的测量点，托杆在其右侧水平方向`,
+more:`更多`,more_sum:`设置指南、参考角度、技巧、公式`,m_ph:`例如 90`,m_hint:`实测距离对应`,out_of_range:`超出范围`,
+sens:`按当前数值：角度每增加 1° ≈ {a} mm；砂轮直径每减小 1 mm ≈ {w} mm。`,invalid:`请输入有效数值（角度 0–89°）。`,
+st_local:`数值保存在本设备上。`,st_load:`正在加载已保存的砂轮 …`,st_slow:`暂时无法连接账户存储——数值仍保存在本设备上。`,st_ok:`已自动保存——在你的其他设备上也可用。`,st_err:`目前无法保存到账户——已保存在本设备上。`,
+detail:`钩子细节`,stone_new:`砂轮 {n}`,lang:`语言`,
+def_normal:`普通`,def_japan:`日本石`,def_strop:`皮轮`,def_knife:`刀具夹具`,def_direct:`直接`,
+setup_h:`正确设置的步骤`,
+setup:[`<b>选择砂轮。</b> 每次修整后重新测量直径，并在“设置”中填写。`,
+`<b>测量横向偏移（Δq）。</b> 把夹好工件的夹具按搭在托杆上的姿态放在平整桌子的边缘：支撑面朝下，钩子挂在桌边外。刃口离桌面的高度就是 Δq。每种夹具和刀具量一次，并保存为夹具。`,
+`<b>测量长度 L：</b> 从钩子内侧量到刃口，与夹具平行。刀具在正接触砂轮的位置测量。刀腹和刀尖处 L 会变化，角度也略有变化。`,
+`<b>选择角度</b>（参考值见下）。α 始终以夹具的支撑面为基准，按单面计算。`,
+`<b>调整托杆：</b> <b>Radial</b> 时，沿指向砂轮中心的直线，从砂轮量到托杆顶部，例如用卡尺或垫块。<b>Topbar</b> 时从测量点垂直量到托杆上沿；<b>Frontbar</b> 时从测量点水平量到托杆右外沿。0.5 mm 误差约为 0.4°。托杆直径和测量点只需在“设置 → 磨刀机”中为你的机器填写一次。`,
+`<b>用记号笔检查：</b> 把刃面涂色，放上工件，用手稍微转动砂轮。颜色均匀被磨掉：正确。只在刃口处磨掉：角度太大，减小距离。只在刃面后部磨掉：角度太小，增大距离。上面的反算可以求出现有刃面的角度。`],
+tools_h:`各类刀具参考角度`,
+tools:[[`欧式厨刀`,`15–20°`,`刃口大致在刀身中间：Δq ≈ 夹具厚度 + 刃面处刀身厚度的一半，最好实测。两面磨同样次数，在夹具中翻转刀具。`],
+[`日式刀`,`10–15°`,`钢材硬而薄：角度小、用力轻。单面刃（片刃）只磨正面，背面的凹面只需平磨。`],
+[`折刀、猎刀、户外刀`,`20–25°`,`适合木材、纸板、绳子的耐用角度。Δq 同厨刀。`],
+[`雕刻刀`,`10–15°`,`角度很小，便于在软木上干净切削。多为单面刃：刃面朝向砂轮。`],
+[`凿子、刨刀`,`25°（+5°）`,`平背朝上，刃面朝砂轮。刃口在上表面：Δq = 夹具厚度 + 刀片全厚。硬木加 30° 微刃，端面木纹可到 35°。切勿在砂轮上磨平背。`],
+[`车削圆凿`,`30–45°`,`磨削时绕长轴均匀转动。Δq 在刃口中部测量。`],
+[`手斧、斧头`,`25–30°`,`重而短：仔细测量 L，慢慢磨，避免发热。`],
+[`剪刀`,`45–60°`,`家用剪刀约 60°，精细剪刀约 45°。只磨窄刃面，绝不磨内侧（朝上）。Δq = 夹具厚度 + 刃片厚度。理发剪最好交给专业人士。`],
+[`皮轮`,`磨削角 +1–2°`,`选择皮轮，夹具和 L 与磨削时相同。砂轮必须朝离开刃口的方向转动，否则刀刃会切入皮革。`]],
+tools_note:`单面常用参考值。若厂家给出角度，以厂家为准。`,
+tips_h:`磨刀须知`,
+tips:[`<b>以毛刺为信号：</b> 一直磨到另一面整条刃口出现细小毛刺。用指甲从刀身向外划可以感觉到。然后再换面。`,
+`<b>砂轮顺序：</b> 粗砂轮只用于开刃和修缺口；细砂轮磨出真正的锋利；最后用皮轮去毛刺并抛光。更换时夹具、L 和角度保持不变，只换砂轮。`,
+`<b>两面一致：</b> 双面刃每面磨同样次数，否则刃口会偏离中心。`,
+`<b>轻压、用满宽度：</b> 轻轻施压，让工件均匀走过砂轮全宽。这样砂轮磨损均匀，修整次数更少。`,
+`<b>避免过热：</b> 干磨时刃口很快发热。出现蓝色或黄色回火色说明钢已变软。要经常停下冷却。湿磨机则没有这个问题。`,
+`<b>旋转方向：</b> 砂轮朝刃口方向转，磨得快、毛刺明显；背离刃口转，磨得更细。皮轮始终背离刃口。`,
+`<b>凹磨属正常：</b> 圆砂轮会把刃面磨成轻微凹面，直径越小越明显。刃口反而更锋利，再磨时去除的材料也更少。`,
+`<b>微刃：</b> 为了刃口更耐用，磨完后再用大 2–5° 的角度磨几下。再磨时往往只需磨这条窄刃。`,
+`<b>检查锋利度：</b> 把刃口正对光源。钝的地方会反光成亮点或亮线，锋利的刃口看不见。或者切一张悬空的纸。`,
+`<b>不适合的刀具：</b> 锯齿刃、锯齿和陶瓷刀不能用这台磨刀机。`],
+calc_h:`计算方法`,
+calc_note:`R = D/2，r = 托杆半径，d = 砂轮中心 ↔ 托杆中心。夹具底面搭在托杆上，并用直角钩子钩在托杆后面（两个接触点）。因此托杆中心位于基准面下方 r（h），并在钩子内侧前方 r（L′）。L 从钩子内侧量到刃口。α 是基准面与砂轮切线之间的夹角。Δq 为横向偏移：刃口高出托杆支撑面的高度；Δl 为额外纵向偏移，通常为 0。Radial：A 沿指向中心的直线，从砂轮量到托杆顶部。Topbar：托杆位于测量点 P 正上方（x<sub>P</sub> 在右，y<sub>P</sub> 在上，默认 50 和 20 mm）；T 为到托杆上沿的垂直距离。Frontbar：托杆位于测量点 F 右侧水平方向（默认右 65 mm、上 30 mm）；F 为到托杆右外沿的水平距离。角度只取决于 d，因此各方式磨出的结果相同。`}
+};
+
+/* aktuelle Sprache: gespeichert, sonst Gerätesprache, sonst Englisch */
+function pickLang(){let l=null;try{l=(JSON.parse(localStorage.getItem('schleif2')||'{}')||{}).lang}catch(e){}
+  if(l&&I18N[l])return l;for(const x of (navigator.languages||[navigator.language||'en'])){const k=String(x).slice(0,2).toLowerCase();if(I18N[k])return k}return 'en'}
+let LANG=pickLang();
+const t=(k,p)=>{let v=(I18N[LANG]&&I18N[LANG][k]);if(v==null)v=I18N.en[k];if(v==null)v=I18N.de[k];if(v==null)return k;
+  if(p&&typeof v==='string')for(const q in p)v=v.split('{'+q+'}').join(p[q]);return v};
+const num=k=>parseFloat(String($(k).value).replace(',','.'));
+const fmt=(x,d=2)=>x.toLocaleString(t('loc'),{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const DS=()=>(1.5).toLocaleString(t('loc')).charAt(1);
+const rad=x=>x*Math.PI/180;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec=v=>String(v).replace('.',DS());
+
+/* Geometrie: A = Abstand Scheibenoberfläche → Oberseite (abgewandte Seite) der Bar */
+function geo(D,L,a,rb,h){const R=D/2,al=rad(a);
+  const x=L*Math.cos(al)+h*Math.sin(al),y=R+L*Math.sin(al)-h*Math.cos(al);
+  const d=Math.hypot(x,y);return{R,al,Bx:x,By:y,d,A:d-R+rb}}
+/* Topbar: Bar senkrecht über dem Punkt (tx|ty) relativ zur Scheibenmitte, gemessen bis zur Oberkante der Bar */
+const topT=(g,rb,tx,ty)=>g.d>Math.abs(tx)?Math.sqrt(g.d*g.d-tx*tx)+rb-ty:NaN;
+/* Frontbar: Bar waagerecht rechts vom Punkt (fx|fy), gemessen bis zur rechten Außenkante der Bar */
+const frontF=(g,rb,fx,fy)=>g.d>Math.abs(fy)?Math.sqrt(g.d*g.d-fy*fy)+rb-fx:NaN;
+const val=(g,rb,mode,Pt)=>mode==='top'?topT(g,rb,Pt.tx,Pt.ty):mode==='front'?frontF(g,rb,Pt.fx,Pt.fy):g.A;
+function solveV(D,L,V,rb,h,mode,Pt){let lo=0,hi=89;const f=a=>val(geo(D,L,a,rb,h),rb,mode,Pt)-V;
+  if(!(f(lo)<=0&&f(hi)>=0))return null;for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return(lo+hi)/2}
+function solveA(D,L,A,rb,h){let lo=0,hi=89;const f=a=>geo(D,L,a,rb,h).A-A;
+  if(f(lo)>0||f(hi)<0)return null;for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return(lo+hi)/2}
+
+/* ---------- Zustand: Steine + Lieblingswinkel ---------- */
+/* Pro Stein nur der Durchmesser; Länge, Winkel, Bar, Versätze gelten steinübergreifend */
+const F=['D','L','a','b','dl','h'],WF=['L','a','dl','h'],DF=['b','tx','ty','fx','fy'],DEF={D:'200',L:'140,0',a:'15',b:'12',dl:'0',h:'6',tx:'50',ty:'20',fx:'65',fy:'30'},FAV0=[15,20,25];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fresh=(name,D)=>({id:uid(),name,D:String(D??DEF.D)});
+const DEV0=()=>[{id:uid(),name:'Tormek T-4',b:'12',tx:'50',ty:'20',fx:'65',fy:'30'}];
+const freshDev=n=>({id:uid(),name:n,b:'0',tx:'0',ty:'0',fx:'0',fy:'0'});
+const HOL0=()=>[{id:uid(),name:t('def_knife'),v:6},{id:uid(),name:t('def_direct'),v:0}];
+const STO0=()=>[fresh(t('def_normal'),'200'),fresh(t('def_japan'),'200'),fresh(t('def_strop'),'145')];
+function clean(x){if(!x||!Array.isArray(x.stones)||!x.stones.length)return null;
+  const curId=x.stones.some(st=>st&&st.id===x.cur)?String(x.cur):String(x.stones[0]&&x.stones[0].id||'');
+  const src=x.w&&typeof x.w==='object'?x.w:(x.stones.find(st=>st&&String(st.id)===curId)||{});   // ältere Daten: Werte des aktiven Steins übernehmen
+  const w={};WF.forEach(k=>w[k]=String(src[k]??DEF[k]).slice(0,12));
+  const stones=x.stones.slice(0,50).map(st=>({id:String(st&&st.id||uid()).slice(0,24),name:String(st&&st.name||'').slice(0,40),D:String(st&&st.D||DEF.D).slice(0,12)}));
+  const favs=(Array.isArray(x.favs)?x.favs:[]).map(Number).filter(v=>isFinite(v)&&v>=0&&v<90).slice(0,3);while(favs.length<3)favs.push(FAV0[favs.length]);
+  const holders=Array.isArray(x.holders)?x.holders.slice(0,20).map(o=>({id:String(o&&o.id||uid()).slice(0,24),name:String(o&&o.name||'').slice(0,30),v:isFinite(Number(o&&o.v))?Number(o.v):0})):HOL0();
+  let st2=stones,ho2=holders;
+  /* alte, unveränderte Grundeinstellung durch die neuen Vorgaben ersetzen */
+  if(stones.length===1&&stones[0].name==='Stein 1'&&stones[0].D==='200')st2=STO0();
+  if(holders.length===1&&holders[0].name==='Direkt auf Bar'&&holders[0].v===0)ho2=HOL0();
+  /* Korrektur: frühere Messerhalter-Vorgaben 10 mm bzw. 8 mm, richtig sind 6 mm */
+  /* Geräte (Bar-Ø und Messpunkte). Ältere Daten: bisherige Werte werden zum Gerät „Tormek T-4“ */
+  let devices;
+  if(Array.isArray(x.devices)&&x.devices.length){devices=x.devices.slice(0,20).map(o=>{const d={id:String(o&&o.id||uid()).slice(0,24),name:String(o&&o.name||'').slice(0,40)};DF.forEach(k=>d[k]=String(o&&o[k]!=null?o[k]:'0').slice(0,12));return d})}
+  else{const lg={};DF.forEach(k=>lg[k]=String(src[k]??DEV0()[0][k]).slice(0,12));
+    if(lg.tx==='20'&&lg.ty==='50'){lg.tx='50';lg.ty='20'}
+    if(!(Number(x.m)>=2)&&lg.b==='6')lg.b='12';
+    devices=[{id:uid(),name:'Tormek T-4',...lg}]}
+  const dev=devices.some(o=>o.id===x.dev)?String(x.dev):devices[0].id;
+  const mh=ho2.find(o=>o.name==='Messerhalter'&&(o.v===10||o.v===8));if(mh){if(w.h===String(mh.v))w.h='6';mh.v=6}
+  return{t:Number(x.t)||0,devices,dev,cur:st2.some(st=>st.id===x.cur)?String(x.cur):st2[0].id,stones:st2,favs,holders:ho2,w,m:2,mode:['top','front'].includes(x.mode)?x.mode:'rad',lang:I18N[x.lang]?x.lang:undefined}}
+function loadLocal(){try{const x=clean(JSON.parse(localStorage.getItem('schleif2')||'null'));if(x)return x}catch(e){}
+  const sts=STO0(),w={};WF.forEach(k=>w[k]=DEF[k]);
+  const dvs=DEV0();
+  return{t:0,m:2,devices:dvs,dev:dvs[0].id,cur:sts[0].id,stones:sts,favs:FAV0.slice(),holders:HOL0(),w,mode:'rad'}}
+let S=loadLocal();
+const cur=()=>S.stones.find(st=>st.id===S.cur)||S.stones[0];
+const fmtL=x=>{const v=parseFloat(String(x).replace(',','.'));return isFinite(v)?fmt(v,1):String(x)};
+const curDev=()=>S.devices.find(o=>o.id===S.dev)||S.devices[0];
+const toForm=()=>{const c=cur(),dv=curDev();$('D').value=c.D;WF.forEach(k=>$(k).value=S.w[k]??DEF[k]);DF.forEach(k=>$(k).value=dv[k]??'0');$('dnm').value=dv.name;$('L').value=fmtL($('L').value);$('nm').value=c.name};
+const fromForm=()=>{cur().D=$('D').value;WF.forEach(k=>S.w[k]=$(k).value);const dv=curDev();if(dEdit&&dv.id===editId)DF.forEach(k=>dv[k]=$(k).value)};
+
+function renderSB(){
+  $('sbtns').innerHTML=S.stones.map(st=>{const d=parseFloat(String(st.D).replace(',','.'));
+    return`<button type="button" class="hb${st.id===S.cur?' on':''}" data-sid="${esc(st.id)}" aria-pressed="${st.id===S.cur}"><span class="hn${(st.name.trim()||t('noname')).length>10?' sm':''}">${esc(st.name.trim()||t('noname'))}</span><span class="hv">Ø ${isFinite(d)?esc(fmt(d,d%1?1:0)):'–'}</span></button>`}).join('')}
+$('sbtns').addEventListener('click',e=>{const b=e.target.closest('.hb');if(!b||b.dataset.sid===S.cur)return;
+  fromForm();S.cur=b.dataset.sid;toForm();renderStones();upd(false);save()});
+function renderStones(){renderSB();const sel=$('sel');sel.textContent='';
+  for(const st of S.stones){const o=document.createElement('option');o.value=st.id;o.textContent=st.name.trim()||t('noname');o.selected=st.id===S.cur;sel.append(o)}
+  $('del').disabled=S.stones.length<2;disarm()}
+$('sel').addEventListener('change',()=>{fromForm();S.cur=$('sel').value;toForm();renderStones();upd(false);save()});
+$('new').addEventListener('click',()=>{fromForm();
+  const n=fresh(t('stone_new',{n:S.stones.length+1}),cur().D);S.stones.push(n);S.cur=n.id;toForm();renderStones();upd(false);save();$('nm').focus();$('nm').select()});
+let armT=null;
+function disarm(){clearTimeout(armT);const d=$('del');d.classList.remove('warn');d.textContent=t('del');d.dataset.arm=''}
+$('del').addEventListener('click',()=>{const d=$('del');if(S.stones.length<2)return;
+  if(!d.dataset.arm){d.dataset.arm='1';d.classList.add('warn');d.textContent=t('del_confirm');armT=setTimeout(disarm,3500);return}
+  S.stones=S.stones.filter(st=>st.id!==S.cur);S.cur=S.stones[0].id;toForm();renderStones();upd(false);save()});
+
+/* Winkel: 3 Schnelltasten + freies Feld */
+const favTxt=v=>fmt(v,v%1?1:0);
+function renderFavs(){
+  $('favs').innerHTML=S.favs.map((v,i)=>`<button type="button" class="fav" data-i="${i}" aria-label="${esc(t('deg_aria',{v:favTxt(v)}))}">${esc(favTxt(v))}°</button>`).join('')
+    +`<div class="in"><input id="a" inputmode="decimal" aria-label="${esc(t('angle_free'))}"><i>°</i></div>`;
+  $('a').value=S.w.a;
+  $('fe').innerHTML=S.favs.map((v,i)=>`<div class="in"><input data-fi="${i}" inputmode="decimal" aria-label="${esc(t('fav_aria',{n:i+1}))}" value="${esc(dec(v))}"><i>°</i></div>`).join('')}
+$('favs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('a').value=dec(S.favs[b.dataset.i]);upd(true)});
+
+/* Geräte: Knopfreihe in den Einstellungen, Name, Neu, Löschen */
+function renderDev(){
+  $('dbtns').innerHTML=S.devices.map(o=>{const nm=o.name.trim()||t('noname');
+    return`<button type="button" class="hb${o.id===S.dev?' on':''}" data-did="${esc(o.id)}" aria-pressed="${o.id===S.dev}"><span class="hn${nm.length>14?' sm':''}">${esc(nm)}</span></button>`}).join('');
+  $('ddel').disabled=S.devices.length<2;ddisarm()}
+let darmT=null,dEdit=false,editId=null;
+const DFI=['dnm',...DF];
+/* Gerätewerte werden nur im Bearbeiten-Modus und nur in genau das bearbeitete Gerät geschrieben */
+function commitDev(){const dv=S.devices.find(o=>o.id===editId);if(!dv)return false;DF.forEach(k=>dv[k]=$(k).value);dv.name=$('dnm').value;return true}
+function setDevEdit(on){const was=dEdit;
+  if(!on&&was&&commitDev()){renderDev();save()}
+  dEdit=!!on;editId=dEdit?S.dev:null;
+  DFI.forEach(k=>{$(k).readOnly=!dEdit;$(k).tabIndex=dEdit?0:-1});
+  $('devf').classList.toggle('on',dEdit);$('dedit').textContent=dEdit?t('done'):t('edit');$('ddel').hidden=!dEdit;ddisarm()}
+DFI.forEach(k=>$(k).addEventListener('focus',e=>{if(!e.target.readOnly)e.target.select()}));
+$('dedit').addEventListener('click',()=>{setDevEdit(!dEdit);if(dEdit){$('dnm').focus()}});
+/* Bearbeiten endet bei allem anderen: Klick/Fokus außerhalb, Einstellungen zu, andere Eingabe */
+document.addEventListener('pointerdown',e=>{if(dEdit&&!e.target.closest('#devblk'))setDevEdit(false)},true);
+document.addEventListener('focusin',e=>{if(dEdit&&!e.target.closest('#devblk'))setDevEdit(false)});
+$('setd').addEventListener('toggle',()=>{if(!$('setd').open&&dEdit)setDevEdit(false)});
+function ddisarm(){clearTimeout(darmT);const d=$('ddel');d.classList.remove('warn');d.textContent=t('del');d.dataset.arm=''}
+$('dbtns').addEventListener('click',e=>{const b=e.target.closest('.hb');if(!b)return;if(dEdit)setDevEdit(false);if(b.dataset.did===S.dev)return;fromForm();S.dev=b.dataset.did;toForm();renderDev();upd(false);save()});
+$('dnew').addEventListener('click',()=>{fromForm();if(dEdit)setDevEdit(false);const o=freshDev(t('dev_new',{n:S.devices.length+1}));S.devices.push(o);S.dev=o.id;toForm();renderDev();upd(false);save();setDevEdit(true);$('dnm').focus();$('dnm').select()});
+$('ddel').addEventListener('click',()=>{const d=$('ddel');if(S.devices.length<2)return;
+  if(!d.dataset.arm){d.dataset.arm='1';d.classList.add('warn');d.textContent=t('del_confirm');darmT=setTimeout(ddisarm,3500);return}
+  S.devices=S.devices.filter(o=>o.id!==S.dev);S.dev=S.devices[0].id;setDevEdit(false);toForm();renderDev();upd(false);save()});
+
+/* Halter: Knöpfe mit Namen + mm, freies Feld, Bearbeiten */
+let hEdit=false;
+const hTxt=v=>fmt(v,v%1?1:0);
+function renderHB(){
+  $('hbtns').innerHTML=S.holders.map(o=>`<button type="button" class="hb" data-hid="${esc(o.id)}"><span class="hn${(o.name.trim()||t('noname')).length>10?' sm':''}">${esc(o.name.trim()||t('noname'))}</span><span class="hv">${esc(hTxt(o.v))} mm</span></button>`).join('');
+  markHB()}
+function markHB(){const h=num('h')||0;document.querySelectorAll('#hbtns .hb').forEach(b=>{const o=S.holders.find(x=>x.id===b.dataset.hid);b.classList.toggle('on',!!o&&Math.abs(o.v-h)<1e-9)})}
+function renderHE(){const e=$('hed');e.hidden=!hEdit;$('hedit').textContent=hEdit?t('done'):t('edit');if(!hEdit){e.innerHTML='';return}
+  e.innerHTML=S.holders.map(o=>`<div class="hrow"><input class="txt" data-hn="${esc(o.id)}" maxlength="30" aria-label="${esc(t('h_name_aria'))}" value="${esc(o.name)}"><div class="in"><input data-hv="${esc(o.id)}" inputmode="decimal" aria-label="${esc(t('h_val_aria'))}" value="${esc(dec(o.v))}"><i>mm</i></div><button type="button" class="x" data-hx="${esc(o.id)}" aria-label="${esc(t('h_del_aria'))}">×</button></div>`).join('')
+   +`<button type="button" class="ghost" id="hadd">${esc(t('h_add'))}</button><div class="hint">${esc(t('h_hint'))}</div>`}
+$('hedit').addEventListener('click',()=>{hEdit=!hEdit;renderHE()});
+$('hbtns').addEventListener('click',e=>{const b=e.target.closest('.hb');if(!b)return;const o=S.holders.find(x=>x.id===b.dataset.hid);if(!o)return;$('h').value=dec(o.v);upd(true)});
+$('hed').addEventListener('click',e=>{const t=e.target;
+  if(t.id==='hadd'){const v=num('h');const o={id:uid(),name:t('h_new',{n:S.holders.length+1}),v:isFinite(v)?v:0};S.holders.push(o);renderHE();renderHB();save();
+    const i=$('hed').querySelector(`[data-hn="${o.id}"]`);i&&(i.focus(),i.select());return}
+  if(t.dataset.hx){S.holders=S.holders.filter(o=>o.id!==t.dataset.hx);renderHE();renderHB();save()}});
+
+/* Umschalter Radial / Topbar */
+function markMode(){document.querySelectorAll('.mode button').forEach(b=>{const on=b.dataset.m===S.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+document.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S.mode)return;S.mode=b.dataset.m;markMode();upd(false);save()});
+
+/* Länge ±1 mm */
+document.querySelectorAll('.step .btn').forEach(b=>b.addEventListener('click',()=>{
+  const v=num('L');const n=Math.round(((isFinite(v)?v:140)+Number(b.dataset.s))*10)/10;$('L').value=fmtL(Math.max(1,n));upd(true)}));
+$('L').addEventListener('blur',()=>{const v=num('L');if(isFinite(v)&&v>0){$('L').value=fmtL(v);fromForm();save()}});
+$('L').addEventListener('focus',e=>e.target.select());
+$('L').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
+/* ---------- Speichern: sofort lokal, kurz danach im Konto ---------- */
+let dbRef=null,saveT=null,writing=false,dirty=false,lastJ='',tries=0;
+let stK='local';const status=k=>{stK=k;$('status').textContent=t('st_'+k)};
+function save(){S.t=Date.now();try{localStorage.setItem('schleif2',JSON.stringify(S))}catch(e){}
+  dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,900)}
+async function flush(){if(!dbRef||!dirty||writing)return;const j=JSON.stringify(S);if(j===lastJ){dirty=false;return}
+  writing=true;dirty=false;
+  try{await dbRef.set(JSON.parse(j));lastJ=j;tries=0;status('ok')}
+  catch(e){const c=e&&e.code;if(c==='unavailable'&&tries<3){tries++;dirty=true}else{if(c!=='unavailable')dbRef=null;status('err')}}
+  finally{writing=false;if(dirty){clearTimeout(saveT);saveT=setTimeout(flush,1500+Math.random()*1500)}}}
+async function pull(){if(!dbRef||dirty||writing)return;
+  try{const sn=await dbRef.get();const x=sn.exists?clean(sn.data()):null;
+    if(x&&x.t>S.t){S=x;lastJ=JSON.stringify(S);try{localStorage.setItem('schleif2',lastJ)}catch(e){}if(S.lang&&I18N[S.lang]&&S.lang!==LANG){LANG=S.lang;$('lang').value=LANG;applyLang()}renderFavs();renderHB();renderHE();toForm();renderStones();renderDev();markMode();upd(false)}
+    else if(!x||S.t>x.t){dirty=true;flush()}
+    status('ok')}catch(e){status('err')}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(saveT);flush()}else pull()});
+addEventListener('pagehide',()=>{clearTimeout(saveT);flush()});
+(async()=>{if(typeof claude==='undefined'||!claude.use)return;let db=null,user=null;
+  try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
+  if(!db||!user)return;let id=null;try{id=await user.id()}catch(e){}if(!id)return;
+  try{dbRef=db.doc('data/users/'+id+'/schleif')}catch(e){return}
+  status('load');const tm=setTimeout(()=>status('slow'),10000);await pull();clearTimeout(tm)})();
+
+/* ---------- Zeichnung ---------- */
+const svg=$('svg'),fig=$('fig');let G=null;
+function draw(){if(!G)return;
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const {R,al,Bx,By,rb,Lc,hc,D,a,A,Lshow,mode,tx,ty,fx,fy,T:TV,F:FV,d}=G,isTop=mode==='top'&&isFinite(TV),isFr=mode==='front'&&isFinite(FV),isRef=isTop||isFr;
+  /* Radial: Bar schräg rechts oben; Topbar: Bar wirklich senkrecht über dem Messpunkt (tx|ty) */
+  const rot=(isTop?Math.atan2(Math.sqrt(d*d-tx*tx),tx):isFr?Math.atan2(fy,Math.sqrt(d*d-fy*fy)):rad(48))-Math.atan2(By,Bx),c=Math.cos(rot),s=Math.sin(rot);
+  const T=(x,y)=>[x*c-y*s,x*s+y*c];
+  const E=T(0,R),B=T(Bx,By),u=T(Math.cos(al),Math.sin(al)),n=T(-Math.sin(al),Math.cos(al));
+  const dB=Math.hypot(...B),eB=[B[0]/dB,B[1]/dB];
+  /* Halter in mm: sv entlang vom Ende Richtung Haken, tv quer (+ = von der Scheibe weg) */
+  const Q=(sv,tv)=>[E[0]+u[0]*sv+n[0]*tv,E[1]+u[1]*sv+n[1]*tv];
+  /* Bezugslinie t=0 geht durch die Schneide E, parallel zur Auflagefläche (t0 = −Versatz quer).
+     Schleifstück: Rücken auf t=0, Fase entlang der Scheibentangente → Keilwinkel = α */
+  const t0=rb-hc,off=-t0,sH=Lc+rb,hk=2.8,hD=hc+rb*.65,two=off>3.2;
+  const Tw=two?3:Math.max(off,.8),sEnd=two?sH*.82:sH+hk,tanA=Math.tan(al),sHeel=Math.min(tanA>1e-3?Tw/tanA:1e9,sEnd*.5);
+  const work=[Q(0,0),Q(sEnd,0),Q(sEnd,-Tw),Q(sHeel,-Tw)];
+  const sW=Math.min(sH*.3,Math.max(sH-8,0));
+  const holder=two?[Q(sW,t0),Q(sH,t0),Q(sH,-hD),Q(sH+hk,-hD),Q(sH+hk,-Tw),Q(sW,-Tw)]
+                  :[Q(sH,Math.max(t0,-Tw)),Q(sH,-hD),Q(sH+hk,-hD),Q(sH+hk,Math.max(t0,-Tw))];
+  const allP=holder.concat(work);
+  const C1=Q(Lc,t0),C2=Q(sH,-hc),Am=isTop?[B[0],B[1]+rb]:isFr?[B[0]+rb,B[1]]:[B[0]+eB[0]*rb,B[1]+eB[1]*rb],aDir=isTop?[0,1]:isFr?[1,0]:eB;
+  /* Hauptansicht links ausrichten, Platz rechts unten für das Detail */
+  const xs=[-R,R,...allP.map(p=>p[0])],ys=[-R,R,...allP.map(p=>p[1])];
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const padL=14,padR=14,padT=52,padB=44;
+  let k=Math.min((W-padL-padR)/(maxx-minx),(H-padT-padB)/(maxy-miny)),ox,oy,Op,Rp,Rin,Ci;
+  for(let it=0;it<14;it++){
+    ox=padL+Math.max(0,((W-padL-padR)-(maxx-minx)*k)*.15)-minx*k;oy=padT+((H-padT-padB)-(maxy-miny)*k)/2+maxy*k;
+    Op=[ox,oy];Rp=R*k;
+    const free=W-8-(Op[0]+Rp);Rin=Math.min(115,Math.max(46,Math.min(free/2+Rp*.3,H*.24)));
+    Ci=[W-10-Rin,H-10-Rin];
+    const Bq=[ox+B[0]*k,oy-B[1]*k];
+    if(Math.hypot(Ci[0]-Op[0],Ci[1]-Op[1])>=Rp+Rin+10&&Math.hypot(Ci[0]-Bq[0],Ci[1]-Bq[1])>=Rin+34)break;k*=.95}
+  const P=p=>[ox+p[0]*k,oy-p[1]*k];
+  const add=(p,v,t)=>[p[0]+v[0]*t,p[1]+v[1]*t];
+  const sm=W<520?12:13,f=v=>v.toFixed(1);
+  const ln=(p,q,cls)=>`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" class="${cls}"/>`;
+  const poly=(pts,map,extra)=>`<path d="M${pts.map(p=>{const q=map(p);return f(q[0])+' '+f(q[1])}).join('L')}Z" ${extra}/>`;
+  const txt=(p,t,ang=0,cls='t',anc='middle')=>{if(ang>90)ang-=180;if(ang<-90)ang+=180;return`<text x="${f(p[0])}" y="${f(p[1])}" transform="rotate(${f(ang)} ${f(p[0])} ${f(p[1])})" class="${cls}" text-anchor="${anc}" dominant-baseline="middle">${t}</text>`};
+  const dim=(p,q,off,label,cls='dm')=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,sg=Math.sign(off)||1;
+    const p2=[p[0]+nx*off,p[1]+ny*off],q2=[q[0]+nx*off,q[1]+ny*off];
+    const ang=Math.atan2(dy,dx)*180/Math.PI,mid=[(p2[0]+q2[0])/2+nx*sg*12,(p2[1]+q2[1])/2+ny*sg*12];
+    return ln(add(p,[nx,ny],3*sg),add(p2,[nx,ny],5*sg),'ext')+ln(add(q,[nx,ny],3*sg),add(q2,[nx,ny],5*sg),'ext')
+      +`<line x1="${f(p2[0])}" y1="${f(p2[1])}" x2="${f(q2[0])}" y2="${f(q2[1])}" class="${cls}" marker-start="url(#ar)" marker-end="url(#ar)"/>`
+      +txt(mid,label,ang,cls==='acc'?'ta':'td')};
+  const Ep=P(E),Bp=P(B),rp=Math.max(rb*k,2.5),ePx=[eB[0],-eB[1]],uu=[u[0],-u[1]],nn=[n[0],-n[1]];
+  const S1=P([E[0]*0+eB[0]*R,eB[1]*R]),S2=P(Am),Hp=P(Q(sH,0));
+  const tp=[-(E[1])/R,E[0]/R],tg=(tp[0]*u[0]+tp[1]*u[1])>0?tp:[-tp[0],-tp[1]],tpx=[tg[0],-tg[1]];
+  const ar=Math.min(70,Math.max(40,Lc*k*.28)),a1=Math.atan2(tpx[1],tpx[0]),a2=Math.atan2(uu[1],uu[0]);
+  const arc=`M${f(Ep[0]+ar*Math.cos(a1))} ${f(Ep[1]+ar*Math.sin(a1))} A${ar} ${ar} 0 0 ${((a2-a1+2*Math.PI)%(2*Math.PI))<Math.PI?1:0} ${f(Ep[0]+ar*Math.cos(a2))} ${f(Ep[1]+ar*Math.sin(a2))}`;
+  const bis=(a1+a2)/2,toO=[(Op[0]-Ep[0])/Rp,(Op[1]-Ep[1])/Rp],aLab=isFr?[Ep[0]-tpx[0]*ar*.75-toO[0]*22,Ep[1]-tpx[1]*ar*.75-toO[1]*22]:[Ep[0]+(ar+30)*Math.cos(a1)+toO[0]*16,Ep[1]+(ar+30)*Math.sin(a1)+toO[1]*16];
+  const sideA=((Ep[0]-S1[0])*(-(S2[1]-S1[1]))+(Ep[1]-S1[1])*(S2[0]-S1[0]))>0?-28:28;
+  const sideL=((Op[0]-Hp[0])*(-(Ep[1]-Hp[1]))+(Op[1]-Hp[1])*(Ep[0]-Hp[0]))>0?-22:22;
+  /* Topbar: Messpunkt P, Bezugsmaße dünn, senkrechte Führung */
+  const px=isFr?fx:tx,py=isFr?fy:ty,Pp=P([px,py]),tx2=px,ty2=py;
+  const topRef=isRef?`${ln(Op,[Pp[0],Op[1]],'thin')}${ln([Pp[0],Op[1]],Pp,'thin')}${isFr?ln(Pp,[S2[0]+14,Pp[1]],'cl'):ln(Pp,[Pp[0],S2[1]-14],'cl')}
+    <circle cx="${f(Pp[0])}" cy="${f(Pp[1])}" r="3.2" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
+    <text x="${f((Op[0]+Pp[0])/2)}" y="${f(Op[1]+11)}" class="tt" text-anchor="middle">${fmt(tx2,tx2%1?1:0)}</text>
+    <text x="${f(Pp[0]+5)}" y="${f((Op[1]+Pp[1])/2)}" class="tt" dominant-baseline="middle">${fmt(ty2,ty2%1?1:0)}</text>`:'';
+  let rings='';for(let i=0;i<3;i++)rings+=`<circle cx="${f(Op[0])}" cy="${f(Op[1])}" r="${f(Rp*(0.35+i*0.08))}" class="ring"/>`;
+  /* Detail: Haken auf der Bar, vergrößert */
+  const Vr=Math.max(rb*4.2,hD+3,hc+6),kd=Rin/Vr,Lp=p=>[Ci[0]+(p[0]-B[0])*kd,Ci[1]-(p[1]-B[1])*kd];
+  const lead=add(Ci,[(Bp[0]-Ci[0]),(Bp[1]-Ci[1])],Rin/Math.hypot(Bp[0]-Ci[0],Bp[1]-Ci[1]));
+  const hTop=0,Lx1=Lp(Q(sH,hTop)),Lx2=Lp(Q(sH,Vr*.75)),La1=Lp(Q(sH,hTop+Vr*.2)),La2=Lp(Q(sH-Vr*.75,hTop+Vr*.2)),Lt=Lp(Q(sH-Vr*.4,hTop+Vr*.2));
+  /* Kontrollmaß Versatz quer: Auflagefläche → Bezugslinie durch die Schneide */
+  let dq='';
+  if(Math.abs(off)>=.3){const sD=sH+hk+Vr*.24,d1=Lp(Q(sD,t0)),d2=Lp(Q(sD,0)),e1=Lp(Q(sH+hk,t0)),e2=Lp(Q(sD+Vr*.08,t0)),m=Lp(Q(sD,t0/2));
+    const ux=uu[0],uy=uu[1];
+    dq=`${ln(e1,e2,'thin')}<line x1="${f(d1[0])}" y1="${f(d1[1])}" x2="${f(d2[0])}" y2="${f(d2[1])}" class="thin" marker-start="url(#ar2)" marker-end="url(#ar2)"/>`
+      +`<text x="${f(m[0]+ux*5)}" y="${f(m[1]+uy*5)}" class="tt" dominant-baseline="middle">Δq ${fmt(off,off%1?1:0)} mm</text>`}
+  const det=`<line x1="${f(Bp[0])}" y1="${f(Bp[1])}" x2="${f(lead[0])}" y2="${f(lead[1])}" class="lead"/>
+  <circle cx="${f(Bp[0])}" cy="${f(Bp[1])}" r="${f(rp+5)}" class="lead" fill="none"/>
+  <circle cx="${f(Ci[0])}" cy="${f(Ci[1])}" r="${f(Rin)}" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <g clip-path="url(#cp)">
+   ${ln(Lp([B[0]-eB[0]*Vr,B[1]-eB[1]*Vr]),Lp([B[0]+eB[0]*Vr,B[1]+eB[1]*Vr]),'cl')}
+   ${ln(Lp(Q(sH-Vr*1.2,0)),Lp(Q(sH+Vr*1.2,0)),'ref')}
+   ${poly(holder,Lp,'fill="var(--line)" fill-opacity=".85"')}${poly(work,Lp,'fill="var(--dim)" fill-opacity=".75"')}
+   <circle cx="${f(Lp(B)[0])}" cy="${f(Lp(B)[1])}" r="${f(rb*kd)}" fill="var(--field)" stroke="var(--line)" stroke-width="2"/>
+   <circle cx="${f(Lp(B)[0])}" cy="${f(Lp(B)[1])}" r="1.6" fill="var(--line)"/>
+   ${ln(Lx1,Lx2,'dm')}
+   <circle cx="${f(Lp(C1)[0])}" cy="${f(Lp(C1)[1])}" r="3.4" fill="var(--acc)" stroke="var(--bg)" stroke-width="1.2"/>
+   <circle cx="${f(Lp(C2)[0])}" cy="${f(Lp(C2)[1])}" r="3.4" fill="var(--acc)" stroke="var(--bg)" stroke-width="1.2"/>
+   <circle cx="${f(Lp(Am)[0])}" cy="${f(Lp(Am)[1])}" r="4" fill="none" stroke="var(--acc)" stroke-width="2"/>
+   <line x1="${f(La1[0])}" y1="${f(La1[1])}" x2="${f(La2[0])}" y2="${f(La2[1])}" class="dm" marker-start="url(#ar)"/>
+   ${txt(Lt,'L',0,'td')}
+   ${txt(add(Lp(Am),[aDir[0],-aDir[1]],13),isTop?'T':isFr?'F':'A',0,'ta')}
+  </g>
+  ${dq}
+  ${txt([Ci[0],Ci[1]-Rin-9],esc(t('detail')),0,'mt')}`;
+  svg.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5z" fill="context-stroke"/></marker>
+   <radialGradient id="st" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="var(--stone)"/><stop offset="1" stop-color="var(--stone2)"/></radialGradient>
+   <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 2L10 5L0 8z" fill="context-stroke"/></marker>
+   <clipPath id="cp"><circle cx="${f(Ci[0])}" cy="${f(Ci[1])}" r="${f(Rin-1)}"/></clipPath></defs>
+  <style>.ext{stroke:var(--dim);stroke-width:.8}.dm{stroke:var(--dim);stroke-width:1.1}.acc{stroke:var(--acc);stroke-width:1.6}
+  .cl{stroke:var(--mut);stroke-width:.9;stroke-dasharray:14 4 2 4}.ring{fill:none;stroke:var(--line);stroke-opacity:.18}
+  .lead{stroke:var(--mut);stroke-width:.9;stroke-dasharray:3 3}.thin{stroke:var(--dim);stroke-width:.7}.ref{stroke:var(--dim);stroke-width:.6;stroke-dasharray:4 3}
+  .tt{font:500 10px Barlow,sans-serif;fill:var(--dim);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+  .t,.td,.ta,.mt{font:600 ${sm}px Barlow,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+  .t{fill:var(--ink)}.td{fill:var(--dim)}.ta{fill:var(--acc);font-size:${sm+3}px;font-weight:700}.mt{fill:var(--mut);font-size:${sm-1}px}</style>
+  <circle cx="${f(Op[0])}" cy="${f(Op[1])}" r="${f(Rp)}" fill="url(#st)" stroke="var(--line)" stroke-width="2"/>${rings}
+  <circle cx="${f(Op[0])}" cy="${f(Op[1])}" r="${f(Rp*.12)}" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  ${ln([Op[0]-14,Op[1]],[Op[0]+14,Op[1]],'cl')}${ln([Op[0],Op[1]-14],[Op[0],Op[1]+14],'cl')}
+  ${isRef?topRef:ln(Op,add(S2,ePx,6),'cl')}
+  ${ln(add(Ep,tpx,-ar*1.5),add(Ep,tpx,ar*1.7),'cl')}
+  ${poly(holder,P,'fill="var(--line)" fill-opacity=".85"')}${poly(work,P,'fill="var(--dim)" fill-opacity=".75"')}
+  <circle cx="${f(Bp[0])}" cy="${f(Bp[1])}" r="${f(rp)}" fill="var(--field)" stroke="var(--line)" stroke-width="1.5"/>
+  <circle cx="${f(Ep[0])}" cy="${f(Ep[1])}" r="2.4" fill="var(--acc)"/>
+  <path d="${arc}" fill="none" stroke="var(--acc)" stroke-width="1.8"/>
+  ${txt(aLab,'α '+fmt(a,1)+'°',0,'ta')}
+  ${isTop?dim(Pp,S2,30,'T '+fmt(TV,1)+' mm','acc'):isFr?dim(Pp,S2,26,'F '+fmt(FV,1)+' mm','acc'):dim(S1,S2,sideA,'A '+fmt(A,1)+' mm','acc')}
+  ${dim(Hp,Ep,sideL,'L '+fmt(Lshow,Lshow%1?1:0)+' mm')}
+  ${dim([Op[0]-Rp,Op[1]],[Op[0]+Rp,Op[1]],Rp+24,'Ø '+fmt(D,D%1?1:0)+' mm')}
+  ${det}`;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+/* ---------- Rechnen ---------- */
+function upd(persist){
+  if(persist){fromForm();save()}
+  const D=num('D'),L=num('L'),a=num('a'),bd=num('b'),dl=num('dl')||0,h=num('h')||0;
+  document.querySelectorAll('#favs .fav').forEach(b=>b.classList.toggle('on',Math.abs(S.favs[b.dataset.i]-a)<1e-9));markHB();
+  if(persist){renderSB();renderDev()}
+  if(!(D>0&&L>0&&a>=0&&a<90&&bd>0)){$('out').innerHTML='–<small>mm</small>';$('warn').innerHTML='<div class="bad">'+esc(t(bd>0?'invalid':'invalid_bar'))+'</div>';return}
+  $('warn').textContent='';
+  /* Haken liegt oben auf der Bar und greift dahinter: Bar-Mitte liegt r unter der Auflagefläche und r vor der Hakenfläche */
+  const rb=bd/2,Lq=L-rb+dl,hq=rb+h,g=geo(D,Lq,a,rb,hq),md=S.mode,nv=(k,d)=>isFinite(num(k))?num(k):d,Pt={tx:nv('tx',50),ty:nv('ty',20),fx:nv('fx',65),fy:nv('fy',30)};
+  const V=x=>val(x,rb,md,Pt),v0=V(g),T=topT(g,rb,Pt.tx,Pt.ty),Fv=frontF(g,rb,Pt.fx,Pt.fy);
+  G={...g,rb,Lc:Lq,hc:hq,Lshow:L,D,a,mode:md,...Pt,T,F:Fv};
+  const NAMES={top:['Topbar',T],rad:['Radial',g.A],front:['Frontbar',Fv]};
+  $('olab').textContent=t('lab_'+md);
+  $('out').innerHTML=(isFinite(v0)?fmt(v0,1):'–')+'<small>mm</small>';
+  $('other').textContent=Object.keys(NAMES).filter(k=>k!==md).map(k=>`${NAMES[k][0]}: ${isFinite(NAMES[k][1])?fmt(NAMES[k][1],1):'–'} mm`).join(' · ');
+  const dA=V(geo(D,Lq,a+1,rb,hq))-v0,dW=V(geo(D-1,Lq,a,rb,hq))-v0;
+  $('sens').textContent=t('sens',{a:'+'+fmt(dA),w:(dW>=0?'+':'')+fmt(dW)});
+  const m=num('m');
+  if(m>0){const sv=solveV(D,Lq,m,rb,hq,md,Pt);$('mo').textContent=sv==null?t('out_of_range'):fmt(sv,1)+'°'}else $('mo').textContent='–';
+  draw();
+}
+$('f').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='sel')return;
+  if(t.id==='nm'){cur().name=t.value;renderStones();upd(false);save();return}
+  if(t.id==='dnm'){const dv=curDev();if(dEdit&&dv.id===editId){dv.name=t.value;renderDev();save()}return}
+  if(t.dataset.hn){const o=S.holders.find(x=>x.id===t.dataset.hn);if(o){o.name=t.value;renderHB();save()}return}
+  if(t.dataset.hv){const o=S.holders.find(x=>x.id===t.dataset.hv),v=parseFloat(t.value.replace(',','.'));if(o&&isFinite(v)&&Math.abs(v)<100){o.v=v;renderHB();save()}return}
+  if(t.dataset.fi!=null){const v=parseFloat(t.value.replace(',','.'));if(isFinite(v)&&v>=0&&v<90){S.favs[t.dataset.fi]=v;
+      const b=$('favs').querySelector(`.fav[data-i="${t.dataset.fi}"]`);b.textContent=favTxt(v)+'°';upd(false);save()}return}
+  upd(t.id!=='m')});
+$('f').addEventListener('submit',e=>e.preventDefault());
+/* Sprache anwenden: feste Texte, Anleitung, Listen, Zahlenformat */
+Object.assign(I18N.de,{"ft_apk": "Android-App (APK)", "ft_src": "Quellcode auf GitHub", "ft_calc": "So wird gerechnet", "ft_tm": "Nicht verbunden mit Tormek AB. Tormek ist eine Marke der Tormek AB."});
+Object.assign(I18N.en,{"ft_apk": "Android app (APK)", "ft_src": "Source code on GitHub", "ft_calc": "How the calculation works", "ft_tm": "Not affiliated with Tormek AB. Tormek is a trademark of Tormek AB."});
+Object.assign(I18N.fr,{"ft_apk": "Application Android (APK)", "ft_src": "Code source sur GitHub", "ft_calc": "Explication du calcul", "ft_tm": "Sans lien avec Tormek AB. Tormek est une marque de Tormek AB."});
+Object.assign(I18N.es,{"ft_apk": "App para Android (APK)", "ft_src": "Código fuente en GitHub", "ft_calc": "Cómo se calcula", "ft_tm": "Sin relación con Tormek AB. Tormek es una marca de Tormek AB."});
+Object.assign(I18N.it,{"ft_apk": "App Android (APK)", "ft_src": "Codice sorgente su GitHub", "ft_calc": "Come funziona il calcolo", "ft_tm": "Non affiliato a Tormek AB. Tormek è un marchio di Tormek AB."});
+Object.assign(I18N.pt,{"ft_apk": "App Android (APK)", "ft_src": "Código-fonte no GitHub", "ft_calc": "Como é feito o cálculo", "ft_tm": "Sem ligação à Tormek AB. Tormek é uma marca da Tormek AB."});
+Object.assign(I18N.nl,{"ft_apk": "Android-app (APK)", "ft_src": "Broncode op GitHub", "ft_calc": "Zo wordt er gerekend", "ft_tm": "Niet verbonden met Tormek AB. Tormek is een merk van Tormek AB."});
+Object.assign(I18N.pl,{"ft_apk": "Aplikacja na Androida (APK)", "ft_src": "Kod źródłowy na GitHubie", "ft_calc": "Jak działa obliczenie", "ft_tm": "Niezwiązane z Tormek AB. Tormek jest znakiem towarowym Tormek AB."});
+Object.assign(I18N.ja,{"ft_apk": "Androidアプリ（APK）", "ft_src": "GitHubのソースコード", "ft_calc": "計算のしくみ", "ft_tm": "Tormek AB とは関係ありません。Tormek は Tormek AB の商標です。"});
+Object.assign(I18N.zh,{"ft_apk": "Android 应用（APK）", "ft_src": "GitHub 上的源代码", "ft_calc": "计算原理", "ft_tm": "与 Tormek AB 无关。Tormek 是 Tormek AB 的商标。"});
+function applyLang(){
+  document.documentElement.lang=LANG;
+  {const c=document.getElementById('ft_calc');if(c)c.href=LANG==='de'?'calculation.de.html':'calculation.en.html'}
+  document.querySelectorAll('[data-i]').forEach(e=>{if(e.closest('#favs'))return;e.textContent=t(e.dataset.i)});
+  document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));
+  document.querySelectorAll('[data-ip]').forEach(e=>e.setAttribute('placeholder',t(e.dataset.ip)));
+  /* Anleitung: eigene, feste Texte aus I18N (kein Nutzerinhalt) */
+  $('g_setup').innerHTML=t('setup').map(x=>`<li>${x}</li>`).join('');
+  $('g_tools').innerHTML=t('tools').map(([n,a,x])=>`<div class="tool"><div class="tn"><span>${n}</span><span class="ta2">${a}</span></div><p>${x}</p></div>`).join('');
+  $('g_tips').innerHTML=t('tips').map(x=>`<li>${x}</li>`).join('');
+  $('g_calc').innerHTML=t('calc_note');
+  $('langlab').textContent=t('lang')+(LANG==='en'?'':' · Language');
+  $('del').textContent=t('del');$('ddel').textContent=t('del');$('dedit').textContent=dEdit?t('done'):t('edit');
+  status(stK);
+}
+const ls=$('lang');ls.innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');ls.value=LANG;
+ls.addEventListener('change',()=>{LANG=ls.value;S.lang=LANG;fromForm();applyLang();renderFavs();renderHB();renderHE();toForm();renderStones();renderDev();upd(false);save()});
+applyLang();
+renderFavs();renderHB();toForm();renderStones();renderDev();setDevEdit(false);markMode();upd(false);
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

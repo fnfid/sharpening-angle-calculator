@@ -1,6 +1,6 @@
 # Wie SharpAngle rechnet – Schritt für Schritt erklärt
 
-**Deutsch** · [English](calculation.en.md) · [Zurück zur Beschreibung](../README.md)
+**Deutsch** · [English](calculation.en.md) · [Zurück zur Beschreibung](https://github.com/fnfid/sharpening-angle-calculator/blob/main/README.md)
 
 Diese Seite erklärt, wie SharpAngle aus deinen Eingaben den Abstand für die Bar berechnet und woher die Formel kommt. Du brauchst dafür nur ein bisschen Schulmathematik: den Satz des Pythagoras sowie Sinus und Kosinus. Was die beiden bedeuten, wird unterwegs erklärt.
 
@@ -211,4 +211,4 @@ Stimmt eine dieser Annahmen nicht, zeigt die Filzstift-Probe aus der App sofort,
 
 ---
 
-[Zurück zur Beschreibung](../README.md)
+[Zurück zur Beschreibung](https://github.com/fnfid/sharpening-angle-calculator/blob/main/README.md)

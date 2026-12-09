@@ -1,6 +1,6 @@
 # How SharpAngle calculates – step by step
 
-[Deutsch](calculation.de.md) · **English** · [Back to the description](../README.en.md)
+[Deutsch](calculation.de.md) · **English** · [Back to the description](https://github.com/fnfid/sharpening-angle-calculator/blob/main/README.en.md)
 
 This page explains how SharpAngle turns your inputs into the bar setting, and where the formula comes from. All you need is a little school maths: Pythagoras' theorem, plus sine and cosine. What those two mean is explained along the way.
 
@@ -211,4 +211,4 @@ If one of these assumptions does not hold, the marker-pen test in the app shows 
 
 ---
 
-[Back to the description](../README.en.md)
+[Back to the description](https://github.com/fnfid/sharpening-angle-calculator/blob/main/README.en.md)
